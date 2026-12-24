@@ -84,23 +84,23 @@
     centerAgenda();
   }));
 
-  /* ---------- "About the tour": skyline that draws itself ----------
-     Scrolling down from the hero, the page glides until the skyline picture ends exactly at the bottom of the screen
-     and STOPS there, however hard or fast you scroll. The line starts as a short stub on the left; each scroll from
-     then on draws it further to the right (the page itself stays put). Only once the whole skyline is drawn does the
-     page carry on scrolling as normal. Only on the way down, once per visit, with a mouse or trackpad; scrolling up
-     always works straight away. Touch screens and "reduce motion" just show the finished drawing. */
+  /* ---------- "About the tour": the text types itself and the skyline draws with it ----------
+     It plays on its own as soon as the screen is in view, and starts over after a return to the top of the page.
+     Menu links show it already finished; so does "reduce motion". */
+  // Where this screen comes to rest: the bottom edge of the skyline on the bottom edge of the window
+  const aboutY = () => {
+    const about = $('.about-tour'), lift = new DOMMatrixReadOnly(getComputedStyle(about).transform).m42;
+    return Math.round($('.tour-skyline', about).getBoundingClientRect().bottom + scrollY - lift - innerHeight);
+  };
   (() => {
-    const about = $('.about-tour'), sky = $('.tour-skyline', about || document);
-    if (!about || !sky || reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const about = $('.about-tour');
+    if (!about || reduceMotion) return;
     const STUB = 0.012;        // the line starts as a short stub at the left
-    const WHEEL_PX = 430;      // wheel distance that draws the whole skyline
-    const SPEED = 0.55;        // fastest the line may be drawn (share of the skyline per second): slow enough for the text to read as typing
-    let armed = true, holding = false, ready = false, lastInput = 0, lastY = scrollY, mouseDown = false;
-    let draw = STUB, want = STUB, raf = 0, lastT = 0, doneTimer = 0;
+    const DURATION = 3200;     // milliseconds to type all the text and draw the whole line
+    let draw = STUB, raf = 0;
 
-    /* The text types itself in step with the line. The letters not yet typed are painted transparent (CSS Custom Highlight),
-       so the page's text is never split up and nothing moves. Browsers without that feature simply show all the text. */
+    /* The letters not yet typed are painted transparent (CSS Custom Highlight), so the page's text is never split up
+       and nothing moves. Browsers without that feature simply show all the text. */
     const copy = $('.about-copy-tour', about);
     let type = () => {};
     if (copy && window.Highlight && CSS.highlights) {
@@ -132,94 +132,38 @@
       addEventListener('resize', () => type());
       if (document.fonts) document.fonts.ready.then(() => type());
     }
+
     const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); about.style.setProperty('--draw', draw.toFixed(4)); type(); };
-    const targetY = () => {
-      const lift = new DOMMatrixReadOnly(getComputedStyle(about).transform).m42;
-      const b = sky.getBoundingClientRect();
-      return Math.round(b.bottom + scrollY - lift - innerHeight); // the bottom edge of the skyline lands on the bottom edge of the screen
-    };
-    const blocked = () => document.documentElement.classList.contains('intro-on') || !!document.querySelector('dialog[open]');
-    const release = () => { holding = false; ready = false; cancelAnimationFrame(raf); raf = 0; clearTimeout(doneTimer); };
-    const loop = (now) => {
-      raf = 0;
-      if (!holding || !ready) return;
-      const dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
-      if (draw < want) setDraw(Math.min(want, draw + SPEED * dt));
-      if (draw >= 1) { doneTimer = setTimeout(release, 700); return; }   // drawn: a short stop to read, then carry on scrolling
-      raf = requestAnimationFrame(loop);
-    };
-    const feed = (amount) => {                // scrolling while stopped draws the line instead of moving the page
-      if (!holding || !ready) return;
-      want = Math.min(1, want + amount);
-      if (!raf && draw < 1) { lastT = 0; raf = requestAnimationFrame(loop); }
-    };
-    const startHold = (y) => {
-      holding = true; ready = false; armed = false; want = draw;
-      scrollTo({ top: y, behavior: 'smooth' });
-      const t0 = performance.now();
-      const wait = () => {
-        if (!holding) return;
-        if (Math.abs(scrollY - y) < 2 || performance.now() - t0 > 1300) { ready = true; return; }
-        requestAnimationFrame(wait);
+    const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+    const play = () => {
+      if (raf || draw >= 1) return;
+      let last = 0;
+      const step = (now) => {
+        const passed = last ? Math.min(50, now - last) : 0; last = now;
+        setDraw(draw + passed / DURATION);
+        raf = draw < 1 ? requestAnimationFrame(step) : 0;
       };
-      requestAnimationFrame(wait);
+      raf = requestAnimationFrame(step);
     };
-    let jumping = false;       // true while a menu link or button is carrying the page somewhere else: no pause then
-    const noteInput = () => { lastInput = performance.now(); jumping = false; };
-    addEventListener('click', (e) => {
+    const check = () => {
+      const top = about.getBoundingClientRect().top;
+      if (top < innerHeight * 0.45) play();
+      else if (top >= innerHeight && draw > STUB) { halt(); setDraw(STUB); } // back at the top: play again next time
+    };
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('click', (e) => { // a menu link or button: show it finished
       const link = e.target.closest && e.target.closest('a[href^="#"], [data-goto-stop]');
-      if (!link || link.getAttribute('href') === '#hero') return;
-      jumping = true; armed = false; release(); setDraw(1);
+      if (link && link.getAttribute('href') !== '#hero') { halt(); setDraw(1); }
     }, true);
-    addEventListener('wheel', (e) => {
-      noteInput();
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-      if (!holding) {
-        // this wheel step would carry the page past the stopping position: stop there instead
-        if (armed && dy > 0 && !blocked()) {
-          const t = targetY(), y = scrollY;
-          if (y + dy >= t - 40 && y < t + 120) { e.preventDefault(); startHold(t); }
-        }
-        return;
-      }
-      if (dy < -6) { armed = true; release(); return; }   // scrolling back up always works straight away (tiny jitters are ignored)
-      e.preventDefault();
-      if (dy > 0) feed(dy / WHEEL_PX);
-    }, { passive: false });
-    addEventListener('keydown', (e) => {
-      noteInput();
-      if (!holding) return;
-      if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName)) return;
-      if (['ArrowDown', 'PageDown', ' ', 'End'].includes(e.key)) { e.preventDefault(); feed(e.key === 'ArrowDown' ? 0.08 : 0.4); }
-      else if (['ArrowUp', 'PageUp', 'Home'].includes(e.key)) { armed = true; release(); }
-    });
-    addEventListener('mousedown', () => { mouseDown = true; noteInput(); });
-    addEventListener('mouseup', () => { mouseDown = false; });
-    addEventListener('scroll', () => {
-      const y = scrollY, prev = lastY, down = y > prev; lastY = y;
-      if (jumping || blocked()) return;
-      const t = targetY();
-      if (holding) {
-        if (mouseDown && Math.abs(y - t) > 40) { setDraw(1); release(); return; }          // dragged away with the scroll bar: show it finished
-        if (y > t + 3) scrollTo({ top: t, behavior: 'instant' });                          // a fast flick carried it too far: pull it straight back
-        else if (ready && y < t - 160) { armed = true; release(); }                        // it was scrolled up and away
-        return;
-      }
-      if (y < t - innerHeight * 0.9) { armed = true; if (draw < 1 || y < 50) setDraw(STUB); } // back near the hero: start over
-      // crossing the stopping position on the way down (however far the scroll went past it): stop there
-      if (armed && down && prev < t - 40 && y >= t - 40 && y < t + innerHeight * 1.5 && performance.now() - lastInput < 800) { startHold(t); return; }
-      if (y > t + 3 && draw < 1 && !armed) setDraw(1);                                      // arrived below it some other way: show it finished
-    }, { passive: true });
-    // arriving part-way down the page (reload, link): nothing to draw before the picture
-    if (scrollY > targetY() + 120) { armed = false; setDraw(1); } else setDraw(STUB);
+    setDraw(STUB);
   })();
 
-  /* ---------- A short stop on the Agenda and Portfolio screens ----------
+  /* ---------- A short stop on the About the tour, Agenda and Portfolio screens ----------
      Scrolling down with a mouse or trackpad, the page rests on each of these screens for a moment before going on.
-     Scrolling up, menu links and touch screens are not held. ("About the tour" has its own, longer stop above.) */
+     Scrolling up, menu links and touch screens are not held. */
   (() => {
     if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const screens = [$('#agenda'), $('#portfolio')].filter(Boolean);
+    const screens = [aboutY, () => restY($('#agenda')), () => restY($('#portfolio'))]; // where each one comes to rest
     const MIN = 600, MAX = 1100;   // the stop lasts at least MIN ms; a scroll that never pauses is let go after MAX ms
     let stop = null, lastWheel = 0, lastY = scrollY, skipUntil = 0;
     const blocked = () => document.documentElement.classList.contains('intro-on') || !!document.querySelector('dialog[open]');
@@ -236,7 +180,6 @@
       if (e.ctrlKey || blocked() || performance.now() < skipUntil) return;
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
       lastWheel = performance.now();
-      if (e.defaultPrevented) return;                  // "About the tour" is holding the page
       if (stop) {
         if (dy < -6) { stop = null; return; }
         const done = over(); stop.last = lastWheel;
@@ -244,7 +187,7 @@
         stop = null;
       }
       if (dy <= 0) return;
-      const t = screens.map(restY).find((s) => scrollY < s - 8 && scrollY + dy >= s - 40);
+      const t = screens.map((at) => at()).find((s) => scrollY < s - 8 && scrollY + dy >= s - 40);
       if (t !== undefined) { e.preventDefault(); begin(t, 'smooth'); }
     }, { passive: false });
     addEventListener('click', (e) => { // a link or button moves the page freely
@@ -260,7 +203,7 @@
         return;
       }
       if (y <= prev || performance.now() - lastWheel > 800) return;
-      const t = screens.map(restY).find((s) => prev < s - 8 && y >= s - 8);
+      const t = screens.map((at) => at()).find((s) => prev < s - 8 && y >= s - 8);
       if (t !== undefined) begin(t, 'instant');
     }, { passive: true });
   })();

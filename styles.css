@@ -509,7 +509,7 @@ html { scroll-padding-top: 0; }
 /* One-line Texas / New York skyline along the bottom of the "About the tour" card.
    The PNG has a white background, so multiply drops it and keeps only the line. */
 .about-tour { padding-bottom: 0; }
-/* (The pause on "About the tour" is handled in script.js, "Reading pause".) */
+/* (The typing and line drawing on "About the tour" are played by script.js.) */
 .tour-skyline { display: block; width: min(100%, 1500px); height: auto; margin: clamp(40px, 8vh, 90px) auto 0; align-self: center; pointer-events: none; /* skyline-texas-newyork-line-thin.png: the line drawing as pure black on a transparent background, with thinned strokes */ user-select: none; }
 /* The text types itself while the line draws (script.js); the cursor marks where it has got to. */
 .about-copy-tour { position: relative; display: flex; flex-direction: column; width: min(100%, 1500px); align-self: center; }
@@ -517,7 +517,7 @@ html { scroll-padding-top: 0; }
 .type-caret { position: absolute; top: 0; left: 0; width: 2px; margin-left: 2px; background: var(--ink); pointer-events: none; animation: caret-blink 1s steps(1) infinite; }
 .type-caret[hidden] { display: none; }
 @keyframes caret-blink { 50% { opacity: 0; } }
-/* --draw (0 to 1) is set from script.js as you scroll: the line is revealed from left to right. Without JS it is fully shown. */
+/* --draw (0 to 1) is set from script.js: the line is revealed from left to right. Without JS it is fully shown. */
 .about-tour { --draw: 1; }
 .tour-skyline {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%));
