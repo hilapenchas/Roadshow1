@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Viola Ventures 2027</title>
+  <meta name="description" content="Viola Ventures is bringing Israel's most promising cybersecurity founders to the U.S. Join the 2027 Cyber Tour across Texas and New York, January 31 – February 6, 2027.">
+  <meta name="theme-color" content="#fc9694">
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=2">
+  <link rel="apple-touch-icon" href="assets/favicon.png?v=2">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;700;800&family=Orbitron:wght@400;500;600&family=Outfit:wght@300;500;600&family=Pacifico&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    /* Always open (and refresh) on the home screen: don't let the browser restore the old scroll position, and drop any #section from the address. Menu links still work once the page is open. */
+    (function () {
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      window.scrollTo(0, 0);
+      addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); }); // back/forward cache
+      addEventListener('load', function () { if (!location.hash) window.scrollTo(0, 0); });
+    })();
+  </script>
+</head>
+<body>
+  <!-- ============ Opening screen: the full logo is on screen from the first frame, collapses to just the V, then the page appears ============ -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-logo"><img src="assets/logo-viola-horizontal.png" alt="" width="714" height="240"></div>
+  </div>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { var e0 = document.getElementById('intro'); if (e0) e0.remove(); return; }
+      d.classList.add('intro-on'); // keeps the page still while the intro plays
+      var intro = document.getElementById('intro'), timer, timer2;
+      function unlock() { d.classList.remove('intro-on'); } // the page can scroll and the hero's content fades in
+      function enter() { // go straight to the page: on its own after the intro, or the moment someone clicks / taps / presses a key
+        clearTimeout(timer); clearTimeout(timer2);
+        unlock();
+        removeEventListener('keydown', enter);
+        if (intro) { intro.remove(); intro = null; }
+      }
+      timer = setTimeout(unlock, 1500); // 1500 = when the logo starts to fade and the hero fades in (ms)
+      timer2 = setTimeout(enter, 2000); // 2000 = how long the whole intro lasts (ms)
+      intro.addEventListener('click', enter);
+      intro.style.cursor = 'pointer';
+      addEventListener('keydown', enter);
+    })();
+  </script>
+  <noscript><style>.intro { display: none; }</style></noscript>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="logo" href="#hero" aria-label="Viola Ventures — home">
+        <img src="assets/logo-viola-horizontal.png" alt="Viola Ventures" width="714" height="240">
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary">
+        <ul>
+          <li><a href="#hero" data-nav="top">Home</a></li>
+          <li><a href="#agenda" data-nav="agenda">Agenda</a></li>
+          <li><a href="#portfolio" data-nav="portfolio">Meet the portfolio</a></li>
+          <li><a href="#about" data-nav="about">About us</a></li>
+        </ul>
+       </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="hero">
+      <div class="hero-bg" aria-hidden="true">
+        <span class="blob-wrap bw1"><span class="blob b1"></span></span>
+        <span class="blob-wrap bw2"><span class="blob b2"></span></span>
+        <span class="blob-wrap bw3"><span class="blob b3"></span></span>
+        <span class="blob-wrap bw4"><span class="blob b4"></span></span>
+        <span class="glow"></span>
+      </div>
+      <div class="hero-statue" aria-hidden="true">
+        <!-- Animated morphing shapes with the Viola logo, transparent background (script.js sizes and places the box). -->
+        <img src="assets/morphing-shapes_with-logo_600px.webp" alt="" width="600" height="600" decoding="async">
+      </div>
+      <div class="hero-copy">
+        <h1>Viola Ventures’ 2027<br>Cyber <span class="h1-mark">Tour</span></h1>
+        <p>We’re excited to announce the Viola Ventures Cyber Tour, our U.S. roadshow across Texas and New York, running January 31 to February 6, 2027.</p>
+        <div class="hero-actions">
+          <button class="pill pill-dark" type="button" data-goto-stop="dallas">Texas<svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pill pill-dark" type="button" data-goto-stop="new-york">New York <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="hero-meta">
+          <button class="cal-link" id="add-cal" type="button" aria-haspopup="dialog">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12M5.5 1.8v2.6M10.5 1.8v2.6M8 8.3v3.4M6.3 10h3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            Add to calendar
+          </button>
+        </div>
+      </div>
+
+      <!-- (the "In collaboration with:" logo stripe was removed from the bottom of the hero) -->
+    </section>
+
+    <!-- ============ About the tour ============ -->
+    <section class="about-tour reveal" aria-labelledby="about-tour-h">
+      <p class="eyebrow">About the tour</p>
+      <h2 id="about-tour-h">Israel’s cyber leaders are coming to America.</h2>
+      <p class="lead">Viola Ventures is bringing some of Israel’s most promising cybersecurity founders to the U.S. We will travel from Texas to New York, connecting with leading CISOs and security leaders <strong>to shape the future of cybersecurity together</strong>.</p>
+      <img class="tour-skyline" src="assets/skyline-texas-newyork-line.png" alt="" width="4261" height="753" loading="lazy" aria-hidden="true">
+    </section>
+
+    <!-- ============ Agenda ============ -->
+    <section class="agenda reveal" id="agenda" aria-labelledby="agenda-h">
+      <div class="container">
+        <div class="agenda-grid">
+          <div class="agenda-head">
+            <p class="eyebrow eyebrow-left">Agenda</p>
+            <h2 id="agenda-h" class="h-xl">Join us</h2>
+          </div>
+          <p class="agenda-intro">We’re hosting several events across Texas and New York, from morning sessions to evening gatherings. Pick a city to see what’s planned and join the ones that suit you.</p>
+          <div class="cities">
+          <div class="tabs" role="tablist" aria-orientation="vertical" aria-label="Tour stops"><div class="agenda-art" aria-hidden="true"><span data-art="dallas"></span><span data-art="austin"></span><span data-art="houston"></span><span data-art="new-york"></span></div>
+            <button class="tab" role="tab" id="tab-dallas" aria-controls="panel-dallas" aria-selected="true" data-stop="dallas"><span class="num">01</span><span class="tab-name">Dallas</span><span class="tab-date">Feb 1</span></button>
+            <button class="tab" role="tab" id="tab-austin" aria-controls="panel-austin" aria-selected="false" tabindex="-1" data-stop="austin"><span class="num">02</span><span class="tab-name">Austin</span><span class="tab-date">Feb 2</span></button>
+            <button class="tab" role="tab" id="tab-houston" aria-controls="panel-houston" aria-selected="false" tabindex="-1" data-stop="houston"><span class="num">03</span><span class="tab-name">Houston</span><span class="tab-date">Feb 2</span></button>
+            <button class="tab" role="tab" id="tab-new-york" aria-controls="panel-new-york" aria-selected="false" tabindex="-1" data-stop="new-york"><span class="num">04</span><span class="tab-name">New York</span><span class="tab-date">Feb 3–5</span></button>
+          </div>
+          <button class="meet-link" type="button" data-open-contact data-topic="1:1 founder meeting">Book a meeting with the founders <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+
+          <div class="panels">
+          <article class="panel" role="tabpanel" id="panel-dallas" aria-labelledby="tab-dallas">
+            <div class="day-part">
+              <h4 class="part-label">Morning</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">01</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 1, 2027 · Time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+          </article>
+          <article class="panel" role="tabpanel" id="panel-austin" aria-labelledby="tab-austin" hidden>
+            <div class="day-part">
+              <h4 class="part-label">Morning</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">01</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 2, 2027 · Time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+            <div class="day-part">
+              <h4 class="part-label">Evening</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">02</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 2, 2027 · Time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+          </article>
+          <article class="panel" role="tabpanel" id="panel-houston" aria-labelledby="tab-houston" hidden>
+            <div class="day-part">
+              <h4 class="part-label">Evening</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">01</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 2, 2027 · Time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+          </article>
+          <article class="panel" role="tabpanel" id="panel-new-york" aria-labelledby="tab-new-york" hidden>
+            <div class="day-part">
+              <h4 class="part-label">Morning</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">01</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 3–5, 2027 · Day, time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+            <div class="day-part">
+              <h4 class="part-label">Evening</h4>
+              <ol class="events">
+                <li class="event"><span class="ev-num">02</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 3–5, 2027 · Day, time and venue to be announced</p></div></li>
+                <li class="event"><span class="ev-num">03</span><div class="ev-main"><h3>Event title to be announced</h3><p>Feb 3–5, 2027 · Day, time and venue to be announced</p></div></li>
+              </ol>
+            </div>
+          </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Portfolio ============ -->
+    <section class="portfolio reveal" id="portfolio" aria-labelledby="portfolio-h">
+      <div class="container">
+        <p class="eyebrow eyebrow-left">Meet the Portfolio</p>
+        <h2 id="portfolio-h" class="h-xl">Israel's leading Cyber Secuirty Companies</h2>
+        <p class="sub sub-wide">We back the next generation of founders and category-defining companies. Explore the portfolio companies joining the roadshow.</p>
+
+        <ul class="cards">
+          <li class="pcard" style="--i:0">
+            <button class="logo-card" type="button" data-company="predict" aria-haspopup="dialog" aria-label="Predict — learn more">
+              <span class="pc-top"><span class="pc-num">01</span><span class="pc-tag">Insider risk</span></span>
+              <span class="pc-logo"><img src="assets/logo-predict.png" alt="Predict" width="541" height="132" loading="lazy"></span>
+              <span class="pc-bottom"><span class="pc-line">Protects how people use AI, data and tools</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
+            </button>
+          </li>
+          <li class="pcard" style="--i:1">
+            <button class="logo-card" type="button" data-company="aryon" aria-haspopup="dialog" aria-label="Aryon — learn more">
+              <span class="pc-top"><span class="pc-num">02</span><span class="pc-tag">Cloud security</span></span>
+              <span class="pc-logo"><img src="assets/logo-aryon.png" alt="Aryon" width="527" height="184" loading="lazy"></span>
+              <span class="pc-bottom"><span class="pc-line">Stops risky resources before they reach production</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
+            </button>
+          </li>
+          <li class="pcard" style="--i:2">
+            <button class="logo-card" type="button" data-company="gin" aria-haspopup="dialog" aria-label="Gin — learn more">
+              <span class="pc-top"><span class="pc-num">03</span><span class="pc-tag">Infrastructure security</span></span>
+              <span class="pc-logo"><img src="assets/logo-gin.png" alt="Gin" width="363" height="132" loading="lazy"></span>
+              <span class="pc-bottom"><span class="pc-line">Autonomous defense against zero-days</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Team (HIDDEN FOR NOW) ============
+         To bring it back: delete this opening line (the one starting with the comment marker) and the closing marker after the section.
+    <section class="team reveal" aria-labelledby="team-h">
+      <div class="container">
+        <div class="team-head">
+          <div>
+            <h2 id="team-h" class="h-xl">Our Team</h2>
+            <p class="team-sub">Meet the team and founders joining to cybertour</p>
+          </div>
+          <div class="arrows">
+            <button class="arrow-btn" type="button" id="team-prev" aria-label="Previous team members">←</button>
+            <button class="arrow-btn" type="button" id="team-next" aria-label="Next team members">→</button>
+          </div>
+        </div>
+
+        <ul class="team-track" id="team-track" tabindex="0" aria-label="Team members">
+          <li class="member">
+            <div class="photo" role="img" aria-label="Photo of Alon Cinamon"><span>AC</span></div>
+            <div class="info"><strong>Alon Cinamon</strong><span>Principal, Viola Ventures</span></div>
+            <a class="li" href="#" target="_blank" rel="noopener">View Linkedin <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="member">
+            <div class="photo" role="img" aria-label="Photo of Merav Meluban"><span>MM</span></div>
+            <div class="info"><strong>Merav Meluban</strong><span>CMO, Viola Ventures</span></div>
+            <a class="li" href="#" target="_blank" rel="noopener">View Linkedin <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="member">
+            <div class="photo" role="img" aria-label="Photo placeholder"><span></span></div>
+            <div class="info"><strong>Merav Meluban</strong><span>CMO, Viola Ventures</span></div>
+            <a class="li" href="#" target="_blank" rel="noopener">View Linkedin <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="member">
+            <div class="photo" role="img" aria-label="Photo placeholder"><span></span></div>
+            <div class="info"><strong>Merav Meluban</strong><span>CMO, Viola Ventures</span></div>
+            <a class="li" href="#" target="_blank" rel="noopener">View Linkedin <span aria-hidden="true">↗</span></a>
+          </li>
+          <li class="member">
+            <div class="photo" role="img" aria-label="Photo placeholder"><span></span></div>
+            <div class="info"><strong>Merav Meluban</strong><span>CMO, Viola Ventures</span></div>
+            <a class="li" href="#" target="_blank" rel="noopener">View Linkedin <span aria-hidden="true">↗</span></a>
+          </li>
+        </ul>
+      </div>
+    </section>
+    ============ end of hidden Team section ============ -->
+
+    <!-- Last screen: About Viola + contact panel share one full-height screen -->
+    <div class="last-screen">
+    <!-- ============ About Viola ============ -->
+    <section class="about-viola reveal" id="about" aria-labelledby="about-h">
+      <div class="container about-grid">
+        <div class="about-copy">
+          <p class="eyebrow eyebrow-left">About Viola</p>
+          <h2 id="about-h" class="h-spaced">Viola Ventures</h2>
+          <p>Viola Ventures is an early-stage fund committed to building global category leaders from Israel. Founded in 2000, Viola Ventures has backed 200+ technology companies, among them some of Israel’s leading startups such as ironSource (acquired by Unity), Redis, Lightricks, Immunai, and Pagaya.</p>
+          <p>With over $1.5B AUM, the fund invests from the inception stage, with a focus on Cyber, FinTech, Vertical AI, Infrastructure, and defense.</p>
+          <p>Viola Ventures is part of Viola Group, Israel’s leading tech investment platform, managing over $7B AUM.</p>
+        </div>
+        <ul class="stats">
+          <li><span class="stat-num" data-count="200" data-prefix="" data-suffix="+" data-decimals="0">200+</span><span class="stat-label">Companies</span></li>
+          <li><span class="stat-num" data-count="1.5" data-prefix="$" data-suffix="B" data-decimals="1">$1.5B</span><span class="stat-label">AUM</span></li>
+          <li><span class="stat-num" data-count="40" data-prefix="" data-suffix="+" data-decimals="0">40+</span><span class="stat-label">Exits</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Contact band ============ -->
+    <section class="contact-band-wrap reveal" aria-label="Contact">
+      <div class="container">
+        <div class="contact-band">
+          <div class="cb-left">
+            <p>Have questions? We’re here to help.</p>
+            <a class="pill pill-dark" href="mailto:meravm@viola-group.com?subject=Question%20About%20the%20Cyber%20Tour">Contact Us <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          </div>
+          <div class="cb-right">
+            <ul class="social" aria-label="Social media">
+              <li><a href="https://www.instagram.com/violagrouptech/" target="_blank" rel="noopener" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a></li>
+              <li><a href="https://www.linkedin.com/company/violaventures/posts/" target="_blank" rel="noopener" aria-label="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="currentColor"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13c0-2 1.2-3 2.8-3S17 11 17 13v4" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linecap="round"/></svg></a></li>
+              <li><a href="https://www.facebook.com/violagroupIL" target="_blank" rel="noopener" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-8h3l.5-3.5H14V8.3c0-1 .4-1.8 1.9-1.8h1.7V3.4C17.2 3.3 16.1 3 14.9 3 12.4 3 10.5 4.5 10.5 7.7v2.8H7.5V14h3v8z" fill="currentColor"/></svg></a></li>
+            </ul>
+            <a class="site-url" href="https://www.viola-group.com" target="_blank" rel="noopener">https://www.viola-group.com</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+  </main>
+
+  <!-- ============ Company dialog ============ -->
+  <dialog class="company-dialog" id="company-dialog" aria-labelledby="company-name">
+    <div class="company-inner">
+      <button class="close" type="button" data-close-company aria-label="Close">×</button>
+      <img class="company-logo" id="company-logo" src="" alt="" width="200" height="60">
+      <h2 id="company-name"></h2>
+      <div class="company-body" id="company-body"></div>
+      <div class="company-actions">
+        <a class="pill pill-dark pill-lg" id="company-link" href="#" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>
+        <button class="pill pill-outline pill-lg" type="button" id="company-meet">Book a 1:1 meeting</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ Add to calendar: pick a destination, then Google / Outlook / Apple ============ -->
+  <dialog class="contact-dialog texas-dialog" id="cal-dialog" aria-labelledby="cal-h">
+    <div class="texas-inner">
+      <button class="close" type="button" data-close-cal aria-label="Close">×</button>
+
+      <div class="cal-step" data-cal-step="choose">
+        <h2 id="cal-h">Add to calendar</h2>
+        <p class="sub">Which destination?</p>
+        <div class="texas-actions">
+          <button class="pill pill-dark pill-lg" type="button" data-cal-pick="texas">Texas · Feb 1–2</button>
+          <button class="pill pill-dark pill-lg" type="button" data-cal-pick="new-york">New York · Feb 3–5</button>
+        </div>
+      </div>
+
+      <div class="cal-step" data-cal-step="texas" hidden>
+        <h2>Texas · Feb 1–2, 2027</h2>
+        <p class="sub">Add it to your calendar with:</p>
+        <div class="texas-actions">
+        <a class="pill pill-dark pill-lg" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Viola%20Ventures%202027%20Cyber%20Tour&amp;dates=20270201/20270203&amp;location=Texas%2C%20US&amp;details=A%20series%20of%20Cyber%20Tour%20events%20hosted%20by%20Viola%20Ventures%20alongside%20leading%20Israeli%20cybersecurity%20companies." target="_blank" rel="noopener">Google Calendar</a>
+        <a class="pill pill-dark pill-lg" href="https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;subject=Viola%20Ventures%202027%20Cyber%20Tour&amp;startdt=2027-02-01&amp;enddt=2027-02-03&amp;allday=true&amp;location=Texas%2C%20US&amp;body=A%20series%20of%20Cyber%20Tour%20events%20hosted%20by%20Viola%20Ventures%20alongside%20leading%20Israeli%20cybersecurity%20companies." target="_blank" rel="noopener">Outlook</a>
+      </div>
+        <button class="texas-agenda" type="button" data-cal-back>← Choose another destination</button>
+      </div>
+
+      <div class="cal-step" data-cal-step="new-york" hidden>
+        <h2>New York · Feb 3–5, 2027</h2>
+        <p class="sub">Add it to your calendar with:</p>
+        <div class="texas-actions">
+          <a class="pill pill-dark pill-lg" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Viola%20Ventures%202027%20Cyber%20Tour&amp;dates=20270203/20270206&amp;location=New%20York%2C%20US&amp;details=A%20series%20of%20Cyber%20Tour%20events%20hosted%20by%20Viola%20Ventures%20alongside%20leading%20Israeli%20cybersecurity%20companies." target="_blank" rel="noopener">Google Calendar</a>
+          <a class="pill pill-dark pill-lg" href="https://outlook.office.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&amp;rru=addevent&amp;subject=Viola%20Ventures%202027%20Cyber%20Tour&amp;startdt=2027-02-03&amp;enddt=2027-02-06&amp;allday=true&amp;location=New%20York%2C%20US&amp;body=A%20series%20of%20Cyber%20Tour%20events%20hosted%20by%20Viola%20Ventures%20alongside%20leading%20Israeli%20cybersecurity%20companies." target="_blank" rel="noopener">Outlook</a>
+        </div>
+        <button class="texas-agenda" type="button" data-cal-back>← Choose another destination</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ============ Contact dialog ============ -->
+  <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-h">
+    <form method="dialog" class="contact-form" id="contact-form" novalidate>
+      <button class="close" type="submit" value="cancel" aria-label="Close contact form" formnovalidate>×</button>
+      <h2 id="contact-h">Contact us</h2>
+      <p class="sub">Tell us a little about you and we’ll be in touch about the 2027 Cyber Tour.</p>
+      <label>Name<input name="name" type="text" autocomplete="name" required></label>
+      <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+      <label>I’m interested in
+        <select name="topic">
+          <option>General question</option>
+          <option>Dallas</option>
+          <option>Austin</option>
+          <option>New York</option>
+          <option>1:1 founder meeting</option>
+          <option>Predict</option>
+          <option>Aryon</option>
+          <option>Gin</option>
+        </select>
+      </label>
+      <label>Message<textarea name="message" rows="3"></textarea></label>
+      <p class="form-error" id="form-error" role="alert" hidden></p>
+      <button class="pill pill-dark pill-lg" type="submit" value="send">Send message <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <div class="contact-thanks" id="contact-thanks" hidden>
+      <button class="close" type="button" data-close-contact aria-label="Close">×</button>
+      <h2>Thank you!</h2>
+      <p>Your message is on its way. We’ll get back to you soon.</p>
+      <button class="pill pill-dark pill-lg" type="button" data-close-contact>Done</button>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
+</html>

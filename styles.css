@@ -1,0 +1,793 @@
+/* ===== Tokens ===== */
+:root {
+  --ink: #141414;
+  --ink-soft: #3a3a3a;
+  --muted: #7a7a7a;
+  --navy: #123a4f;
+  --leaf: #f2a3a3;
+  --mint: #fbd0cd;
+  --grey: #d9d9d9;
+  --white: #fff;
+  --teal: #fbc4c6;
+  --sea: #fddcdb;
+  --lime: #fff0ec;
+  /* red theme of the hero background (replaces teal / sea / lime) */
+  --red-a: #f86a72;
+  --red-b: #fc9694;
+  --red-c: #fcd0c3;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-wide: "Manrope", "Inter", system-ui, sans-serif;
+  --font-tech: "Orbitron", "Manrope", sans-serif;
+
+  --pad: clamp(20px, 5vw, 128px);
+  --max: 1440px;
+  --radius-pill: 999px;
+  --shadow-btn: 0 6px 16px rgba(0, 0, 0, .18);
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* ===== Base ===== */
+*, *::before, *::after { box-sizing: border-box; }
+/* Root size follows the window: 16px up to ~1440px wide, growing smoothly to 22px on very large screens.
+   Every font-size below is in rem (or clamp with rem), so all text scales with it. */
+:root { --vw: min(1vw, 1.7vh); } /* a "width unit" that also shrinks in short windows, so text always fits one screen */
+html {
+  scrollbar-gutter: stable; /* the scroll bar's space is always kept, so locking / unlocking scroll (the opening screen) never shifts the layout */
+  background: #fff;
+  font-size: clamp(17px, calc(.6vw + 8.8px), 24px); scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
+@media (min-aspect-ratio: 1/1) {
+  /* landscape windows: base size is also capped by window height. Raised (was min(.55vw + 8.1px, 1.8vh), about 14px on a laptop):
+     every text size on the page is in rem, so this one line makes all of it larger. */
+  html { font-size: clamp(16px, min(calc(.67vw + 9.7px), 2.5vh), 26px); }
+}
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--ink);
+  background: var(--white); /* script.js blends this colour continuously as you scroll */
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+img, svg { display: block; max-width: 100%; }
+a { color: inherit; }
+ul { list-style: none; margin: 0; padding: 0; }
+h1, h2, h3, p { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 6px; }
+
+.skip-link { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 100; }
+.skip-link:focus { left: 12px; }
+
+.container { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--pad); }
+
+/* ===== Buttons ===== */
+.pill {
+  display: inline-flex; align-items: center; gap: .55em;
+  border: 0; border-radius: var(--radius-pill);
+  padding: .78em 1.4em; line-height: 1;
+  font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background .25s, color .25s;
+}
+.pill .arrow { width: .95em; height: .95em; transition: transform .25s var(--ease); }
+.pill:hover .arrow { transform: translateX(4px); }
+.pill:hover { transform: translateY(-2px); }
+.pill:active { transform: translateY(0) scale(.98); }
+.pill-dark { background: var(--ink); color: #fff; box-shadow: var(--shadow-btn); }
+.pill-dark:hover { background: #000; box-shadow: 0 10px 22px rgba(0,0,0,.25); }
+.pill-light { background: #fff; color: var(--ink); font-size: 0.9344rem; padding: .8em 1.3em; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.pill-light:hover { box-shadow: 0 8px 18px rgba(0,0,0,.14); }
+.pill-lg { font-size: 1.15rem; padding: 1em 1.6em; }
+
+/* ===== Logo ===== */
+.logo { display: inline-flex; align-items: center; gap: .9em; text-decoration: none; color: var(--navy); }
+.logo img { height: clamp(46px, 6.2vw, 92px); width: auto; } /* the new horizontal logo has no empty margin, so it is a little shorter than the old padded file */
+.site-header .logo { position: relative; z-index: 2; } /* stays visible above the mobile menu overlay */
+
+/* ===== Header ===== */
+.site-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 50;
+  transition: background .3s, box-shadow .3s, backdrop-filter .3s;
+}
+.header-inner {
+  width: 100%; /* full viewport width so the logo always sits in the true top-left corner, even on very wide screens */
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px clamp(20px, 3vw, 44px);
+  transition: padding .3s var(--ease);
+}
+.site-header.scrolled { background: rgba(255,255,255,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 rgba(0,0,0,.06); }
+.site-header.scrolled .header-inner { padding-block: 12px; }
+.primary-nav { display: flex; align-items: center; gap: clamp(28px, 3.4vw, 52px); }
+.primary-nav ul { display: flex; gap: clamp(22px, 3vw, 44px); }
+.primary-nav a { text-decoration: none; font-size: 1.0781rem; position: relative; padding-block: 6px; }
+.primary-nav ul a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform .3s var(--ease);
+}
+.primary-nav ul a:hover::after, .primary-nav ul a.active::after { transform: scaleX(1); }
+
+.nav-toggle { display: none; width: 44px; height: 44px; border: 0; background: rgba(255,255,255,.7); border-radius: 12px; position: relative; }
+.nav-toggle span { position: absolute; left: 12px; right: 12px; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .3s var(--ease), opacity .2s, top .3s var(--ease); }
+.nav-toggle span:nth-child(1) { top: 15px; }
+.nav-toggle span:nth-child(2) { top: 21px; }
+.nav-toggle span:nth-child(3) { top: 27px; }
+.nav-toggle[aria-expanded="true"] span:nth-child(1) { top: 21px; transform: rotate(45deg); }
+.nav-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+.nav-toggle[aria-expanded="true"] span:nth-child(3) { top: 21px; transform: rotate(-45deg); }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative;
+  min-height: clamp(660px, 68.4vw, 1000px);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(150px, 17.5vw, 252px) clamp(20px, 4.7vw, 67px) clamp(40px, 5.6vw, 80px);
+  --px: 0; --py: 0; --mx: 70%; --my: 25%; /* pointer: -1..1 offset, and glow position (lerped in JS) */
+  background: linear-gradient(calc(135deg + var(--px) * 22deg), var(--red-a) 0%, var(--red-b) 52%, var(--red-c) 100%);
+  overflow-x: clip; overflow-y: visible; /* sideways overflow stays clipped; the bottom fade may overlap the edge by 1px */
+  isolation: isolate;
+}
+.hero-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.blob-wrap { position: absolute; display: block; width: var(--s); height: var(--s); left: var(--x); top: var(--y);
+  transform: translate3d(calc(var(--px) * var(--d)), calc(var(--py) * var(--d)), 0); will-change: transform; }
+.blob { display: block; width: 100%; height: 100%; border-radius: 50%; filter: blur(70px); opacity: .75; will-change: transform; animation: drift var(--t) ease-in-out infinite alternate; }
+.bw1 { --s: 52vw; --x: -14vw; --y: -18vw; --d: -60px; }
+.bw2 { --s: 46vw; --x: 58vw;  --y: 22%;    --d: 80px; }
+.bw3 { --s: 40vw; --x: 28vw;  --y: 48%;    --d: -40px; }
+.bw4 { --s: 30vw; --x: 66vw;  --y: -10vw;  --d: 50px; }
+.b1 { background: radial-gradient(closest-side, #f9737a, transparent); --t: 17s; --dx: 12vw; --dy: 8vw; }
+.b2 { background: radial-gradient(closest-side, #ffbcaa, transparent); --t: 21s; --dx: -14vw; --dy: -6vw; }
+.b3 { background: radial-gradient(closest-side, #fb9096, transparent); --t: 19s; --dx: 10vw; --dy: -10vw; }
+.b4 { background: radial-gradient(closest-side, #fff1ee, transparent); --t: 15s; --dx: -8vw; --dy: 12vw; opacity: .9; }
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(calc(var(--dx) * .6), calc(var(--dy) * 1.1), 0) scale(1.15); }
+  100% { transform: translate3d(var(--dx), var(--dy), 0) scale(.95); }
+}
+.glow {
+  position: absolute; inset: 0;
+  background: radial-gradient(circle 28vw at var(--mx) var(--my), rgba(255,255,255,.55), rgba(255,255,255,0) 70%);
+  mix-blend-mode: soft-light; opacity: .95;
+}
+.hero-copy { position: relative; max-width: 64rem; } /* wide enough for the capitalised title to keep "VIOLA VENTURES 2027" on one line */
+.hero-copy p, .hero-copy .hero-actions { max-width: 40.25rem; }
+.hero h1 {
+  font-weight: 400; letter-spacing: -.03em; line-height: 1.04; text-transform: uppercase;
+  font-size: clamp(3.2rem, calc(6.4 * var(--vw)), 5.8rem);
+}
+/* "Tour." sits on a salmon highlighter bar, as in the Figma design (text stays black) */
+.hero h1 .h1-mark { position: relative; display: inline-block; isolation: isolate; white-space: nowrap; padding: 0 .09em; margin-inline: -.02em; }
+/* (the white bar behind "Tour." was removed; to bring it back, add an ::before here: position absolute, z-index -1, bottom .13em, height .5em, background #fff) */
+.hero-copy p { margin-top: clamp(18px, 2vw, 28px); max-width: 40.25rem; font-size: clamp(1.27rem, calc(1.77 * var(--vw)), 1.58rem); line-height: 1.55; color: #1f1f1f; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 2.6vw, 38px); }
+.hero-actions .pill { font-size: clamp(1.0062rem, calc(1.38 * var(--vw)), 1.2219rem); text-transform: uppercase; letter-spacing: .04em; padding: .85em 1.5em; }
+
+/* "In collaboration with:" sits on the left, right next to the logos; the whole group is centred in the middle of the page */
+.trust { position: relative; margin-top: 48px; display: flex; align-items: center; justify-content: center; gap: clamp(20px, 3.4vw, 56px); }
+.trust-label { flex: none; margin: 0; text-align: left; white-space: nowrap; font-size: 1.05rem; letter-spacing: .02em; color: rgba(20, 20, 20, .72); }
+.trust-row {
+  --trust-gap: clamp(28px, 5vw, 90px);
+  display: flex; align-items: center; justify-content: center; gap: var(--trust-gap);
+  flex: 0 1 auto; margin: 0; padding: 0;
+  color: #1a1a1a;
+}
+/* the logos are static: no hover, drift or growth */
+.brand { white-space: nowrap; flex: none; opacity: .9; }
+.brand-amazon { display: grid; justify-items: center; font-weight: 700; font-size: clamp(1.4375rem, calc(2.53 * var(--vw)), 2.1562rem); letter-spacing: -.02em; line-height: 1; }
+.brand-amazon svg { width: 2.6em; height: auto; margin-top: -2px; }
+.brand-dribbble { font-family: "Pacifico", cursive; font-size: clamp(1.4375rem, calc(2.645 * var(--vw)), 2.3rem); }
+.brand-hubspot { font-weight: 500; font-size: clamp(1.4375rem, calc(2.53 * var(--vw)), 2.1562rem); letter-spacing: -.03em; }
+.brand-notion { display: inline-flex; align-items: center; gap: .35em; font-weight: 500; font-size: clamp(1.4375rem, calc(2.53 * var(--vw)), 2.1562rem); }
+.notion-box { display: inline-grid; place-items: center; width: .95em; height: 1em; border: 2.5px solid currentColor; border-radius: 4px; font-size: .75em; font-weight: 700; line-height: 1; }
+.brand-netflix { font-family: "Bebas Neue", Impact, sans-serif; font-size: clamp(1.8688rem, calc(3.45 * var(--vw)), 3.0188rem); letter-spacing: -.005em; }
+
+/* ===== Section basics ===== */
+.eyebrow { font-family: var(--font-wide); font-size: 1.0062rem; letter-spacing: .14em; text-transform: uppercase; color: #6d6d6d; font-weight: 500; }
+.eyebrow-left { text-transform: none; letter-spacing: .16em; }
+.h-xl { font-weight: 400; font-size: clamp(2.4437rem, calc(4.37 * var(--vw)), 3.7375rem); letter-spacing: -.04em; line-height: 1.1; }
+.sub { font-family: var(--font-wide); font-size: clamp(1.19rem, calc(1.64 * var(--vw)), 1.42rem); letter-spacing: .13em; color: #4a4a4a; line-height: 1.7; margin-top: 10px; }
+.sub-wide { max-width: 63.9687rem; }
+.underline { font-weight: 800; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; color: var(--ink); transition: letter-spacing .25s var(--ease); }
+.underline:hover { text-decoration-thickness: 3px; }
+
+/* ===== About tour ===== */
+.about-tour { text-align: center; padding: clamp(80px, 13vw, 190px) var(--pad); }
+.about-tour h2 { font-weight: 400; letter-spacing: -.04em; font-size: clamp(2.3rem, calc(4.14 * var(--vw)), 3.7375rem); line-height: 1.1; max-width: 46rem; margin: 14px auto 0; }
+.about-tour .lead { font-family: var(--font-wide); font-size: clamp(1.19rem, calc(1.64 * var(--vw)), 1.42rem); letter-spacing: .13em; line-height: 1.75; color: #333; max-width: 51.75rem; margin: 28px auto 0; }
+.about-tour .lead strong { font-weight: 800; color: var(--ink); }
+
+/* ===== Agenda ===== */
+.agenda { padding: clamp(40px, 6vw, 90px) 0 clamp(70px, 9vw, 140px); }
+.agenda .h-xl { margin-top: 10px; }
+.agenda { position: relative; overflow: clip; }
+.agenda .container { position: relative; z-index: 1; }
+/* big outlined landmark behind the events, drawn in the same faint line style as the "CYBER" word in Portfolio */
+.agenda-art { position: absolute; z-index: 0; left: calc(100% + var(--agenda-gap) / 2); top: 50%; translate: -50% -50%; height: clamp(240px, 33vw, 480px); aspect-ratio: 1; pointer-events: none; } /* sits in the middle of the gap between the city list and the events */
+.agenda-art span {
+  position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); /* fades only: nothing slides when you pick a city */
+  background: rgba(18, 58, 79, .32);
+  -webkit-mask: var(--art) center bottom / contain no-repeat; mask: var(--art) center bottom / contain no-repeat;
+}
+#agenda[data-stop="dallas"] .agenda-art [data-art="dallas"].ready,
+#agenda[data-stop="austin"] .agenda-art [data-art="austin"].ready,
+#agenda[data-stop="houston"] .agenda-art [data-art="houston"].ready,
+#agenda[data-stop="new-york"] .agenda-art [data-art="new-york"].ready { opacity: 1; }
+/* the longhorn (Dallas) and the star (Austin) are drawn larger than the statue (New York) */
+.agenda-art [data-art="dallas"], .agenda-art [data-art="austin"], .agenda-art [data-art="houston"] { scale: 1.4; }
+@media (max-width: 720px) { .agenda-art { left: 50%; height: clamp(180px, 62vw, 260px); opacity: .9; } }
+
+/* Agenda: the three cities stacked on the left, the events of the selected city stacked on the right. */
+.agenda-grid { --agenda-gap: clamp(28px, 6vw, 100px); display: grid; grid-template-columns: minmax(0, 26rem) minmax(0, 1fr); gap: var(--agenda-gap); align-items: start; margin-top: clamp(24px, 5vh, 56px); }
+.tabs { position: relative; display: flex; flex-direction: column; border-top: 1px solid rgba(18, 58, 79, .18); }
+.tab {
+  position: relative; display: flex; align-items: baseline; gap: 1rem; width: 100%; text-align: left;
+  border: 0; border-bottom: 1px solid rgba(18, 58, 79, .18); background: none; border-radius: 0;
+  padding: clamp(.8rem, 2.2vh, 1.4rem) 0; font: inherit; color: rgba(20, 20, 20, .35); cursor: pointer;
+  transition: color .3s;
+}
+.tab .num { flex: none; width: 1.9rem; font-family: var(--font-tech); font-size: .78rem; letter-spacing: .1em; } /* same width for 01 / 02 / 03, so the city names line up */
+.tab .tab-name { font-size: clamp(1.7rem, calc(3.4 * var(--vw)), 3.1rem); letter-spacing: -.03em; line-height: 1.05; }
+.tab .tab-date { margin-left: auto; font-size: .9rem; letter-spacing: .05em; }
+.tab::before { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform .45s var(--ease); }
+.tab:hover { color: rgba(20, 20, 20, .7); }
+.tab[aria-selected="true"] { color: var(--ink); }
+.tab[aria-selected="true"]::before { transform: scaleX(1); }
+
+.panels { min-width: 0; max-width: 46rem; }
+.panel { animation: panel-in .5s var(--ease); }
+@keyframes panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.events { margin: 0; padding: 0; border-top: 1px solid rgba(18, 58, 79, .18); }
+.event { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: .8rem; padding: clamp(.8rem, 2vh, 1.3rem) 0; border-bottom: 1px solid rgba(18, 58, 79, .18); }
+.ev-num { font-family: var(--font-tech); font-size: .78rem; letter-spacing: .1em; color: #8a8a8a; padding-top: .45em; }
+.ev-main h3 { margin: 0; font-weight: 400; font-size: clamp(1.25rem, calc(1.9 * var(--vw)), 1.8rem); letter-spacing: -.02em; line-height: 1.2; }
+.ev-main p { margin: .3rem 0 0; font-size: 1.1rem; color: #6a6a6a; }
+.meet-link {
+  display: inline-flex; align-items: center; gap: .6em; margin-top: clamp(14px, 3vh, 28px); padding: 0 0 .25em;
+  background: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; font: inherit; font-weight: 500; font-size: 1.05rem; color: var(--ink); cursor: pointer;
+}
+.meet-link .arrow { width: .95em; height: .95em; transition: transform .25s var(--ease); }
+.meet-link:hover { border-bottom-color: transparent; }
+.meet-link:hover .arrow { transform: translateX(5px); }
+
+/* ===== Portfolio ===== */
+.portfolio { position: relative; overflow: clip; padding: clamp(60px, 7vw, 110px) 0 clamp(70px, 9vw, 150px); }
+.portfolio .container { position: relative; z-index: 1; }
+.portfolio .h-xl { margin-top: 10px; }
+.portfolio .sub { margin-top: 18px; }
+
+.cards {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 22.5rem)); justify-content: center;
+  gap: clamp(16px, 3vw, 44px); margin-top: clamp(28px, 4.5vh, 60px); perspective: 1100px;
+}
+.pcard { position: relative; z-index: 1; }
+/* cards rise in one after another */
+.js .portfolio .pcard { transition: opacity .8s var(--ease) calc(var(--i) * .14s + .15s), transform .8s var(--ease) calc(var(--i) * .14s + .15s); }
+.js .portfolio.reveal:not(.in) .pcard { opacity: 0; transform: translateY(34px); }
+
+.logo-card {
+  --rx: 0deg; --ry: 0deg; --mx: 50%; --my: 0%;
+  position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: .5rem;
+  width: 100%; min-height: clamp(190px, 26vh, 290px); padding: 1rem 1.1rem .95rem; text-align: left;
+  font: inherit; color: var(--navy); cursor: pointer; overflow: hidden;
+  background: linear-gradient(165deg, #ffffff 0%, #fde9e7 100%);
+  border: 1px solid rgba(18, 58, 79, .14); border-radius: 26px;
+  box-shadow: inset 0 1px 0 #fff, 0 24px 40px -24px rgba(18, 58, 79, .5);
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transition: transform .25s var(--ease), box-shadow .35s var(--ease), border-color .3s;
+}
+.logo-card > * { position: relative; z-index: 1; }
+.logo-card::before { /* soft light that follows the pointer */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px circle at var(--mx) var(--my), rgba(240, 98, 90, .45), rgba(250, 160, 150, .18) 45%, transparent 70%);
+}
+.logo-card::after { /* brand-colour edge that grows on hover */
+  content: ""; position: absolute; left: 1.1rem; right: 1.1rem; bottom: 0; height: 4px; border-radius: 4px 4px 0 0; z-index: 1;
+  background: linear-gradient(90deg, #e5484d, #ff8f85); transform: scaleX(.18); transform-origin: left; transition: transform .45s var(--ease);
+}
+.logo-card:hover, .logo-card:focus-visible { border-color: rgba(18, 58, 79, .38); box-shadow: inset 0 1px 0 #fff, 0 34px 50px -24px rgba(18, 58, 79, .6); }
+.logo-card:hover::before, .logo-card:focus-visible::before { opacity: 1; }
+.logo-card:hover::after, .logo-card:focus-visible::after { transform: scaleX(1); }
+
+.pc-top { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.pc-num { font-family: var(--font-tech); font-size: .8rem; letter-spacing: .14em; opacity: .55; }
+.pc-tag { font-family: var(--font-wide); font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: .3em .75em; border-radius: 999px; background: rgba(18, 58, 79, .08); white-space: nowrap; }
+.pc-logo { flex: 1; display: grid; place-items: center; min-height: 3.2rem; mix-blend-mode: multiply; /* melts the white box of the Predict and Aryon files into the card */ }
+.pc-logo img { width: auto; height: auto; max-width: 46%; max-height: 48%; object-fit: contain; transition: scale .4s var(--ease); }
+.logo-card:hover .pc-logo img, .logo-card:focus-visible .pc-logo img { scale: 1.06; }
+/* Gin logo rendered fully black (its PNG is transparent, so brightness(0) turns the purple mark and the dark wordmark pure black) */
+img[src$="logo-gin.png"] { filter: brightness(0); }
+.pc-bottom { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.pc-line { font-size: .95rem; line-height: 1.3; color: #3e5560; max-width: 78%; }
+.pc-go {
+  flex: none; display: grid; place-items: center; width: 2.3rem; height: 2.3rem; border-radius: 50%; font-size: 1.05rem; line-height: 1;
+  border: 1.5px solid rgba(18, 58, 79, .55); transition: background .3s, color .3s, transform .4s var(--ease);
+}
+.logo-card:hover .pc-go, .logo-card:focus-visible .pc-go { background: var(--navy); color: #fff; transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .logo-card { transform: none !important; }
+}
+/* ===== Team ===== */
+.team { padding: clamp(70px, 9vw, 130px) 0; }
+.team-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.team-sub { margin-top: 8px; font-size: clamp(1.0781rem, calc(1.955 * var(--vw)), 1.725rem); color: #5b6070; letter-spacing: -.01em; }
+.arrows { display: flex; gap: 14px; flex: none; }
+.arrow-btn {
+  width: clamp(44px, 4.4vw, 62px); aspect-ratio: 1; border: 1.5px solid #3b3b3b; background: #fff; border-radius: 6px;
+  font-size: clamp(1.4375rem, calc(2.3 * var(--vw)), 2.0125rem); line-height: 1; display: grid; place-items: center;
+  transition: background .25s, color .25s, transform .25s var(--ease), opacity .25s;
+}
+.arrow-btn:hover:not(:disabled) { background: var(--ink); color: #fff; transform: translateY(-2px); }
+.arrow-btn:disabled { opacity: .35; cursor: default; }
+
+.team-track {
+  --gap: clamp(14px, 2.2vw, 32px); --per: 5;
+  display: flex; gap: var(--gap); margin-top: clamp(32px, 4.5vw, 64px);
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding-bottom: 12px;
+  scrollbar-width: none; overscroll-behavior-x: contain;
+}
+.team-track::-webkit-scrollbar { display: none; }
+.member {
+  flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+  scroll-snap-align: start; border: 1px solid #e4e4e4; border-radius: 4px; background: #fafafa; overflow: hidden;
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease);
+}
+.member:hover { transform: translateY(-6px); box-shadow: 0 16px 28px rgba(0,0,0,.1); }
+.photo { aspect-ratio: 225 / 212; background: var(--grey); display: grid; place-items: center; font-family: var(--font-wide); font-weight: 700; font-size: clamp(2.0125rem, calc(4.6 * var(--vw)), 3.7375rem); letter-spacing: .06em; color: rgba(255,255,255,.9); }
+.member:nth-child(1) .photo { background: linear-gradient(160deg, #6f8a9a, #394a56); }
+.member:nth-child(2) .photo { background: linear-gradient(160deg, #b99a85, #6b5546); }
+.info { display: grid; gap: 2px; padding: 12px 12px 10px; }
+.info strong { font-size: 0.9344rem; font-weight: 600; }
+.info span { font-size: 0.8625rem; color: #858585; }
+.li { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e4e4e4; background: #f3f3f3; padding: 9px 12px; font-size: 0.8625rem; color: #6d6d6d; text-decoration: none; transition: background .25s, color .25s; }
+.li:hover { background: var(--ink); color: #fff; }
+
+/* ===== About Viola ===== */
+.about-viola { padding: clamp(40px, 6vw, 90px) 0 clamp(50px, 6vw, 90px); }
+.about-grid { display: grid; grid-template-columns: minmax(0, 50rem) max-content; gap: clamp(24px, 3.5vw, 56px); justify-content: start; align-items: start; }
+.about-copy { max-width: 50rem; }
+.about-copy > p:not(.eyebrow) { font-size: clamp(1.19rem, calc(1.455 * var(--vw)), 1.305rem); line-height: 1.55; color: #222; margin-top: 18px; }
+.h-spaced { font-family: var(--font-sans); font-weight: 400; font-size: clamp(2.3rem, calc(3.68 * var(--vw)), 3.3062rem); letter-spacing: -.04em; margin-top: 12px; line-height: 1.2; } /* Inter, same look as the other page headings */
+.stats { display: grid; gap: clamp(18px, 2.6vw, 40px); padding-top: clamp(0px, 5vw, 70px); }
+.stats li { font-family: var(--font-sans); line-height: 1.15; } /* Inter, like the rest of the page text */
+.stat-num, .stat-label { display: block; font-size: clamp(1.8688rem, calc(3.565 * var(--vw)), 3.1625rem); letter-spacing: -.02em; font-weight: 500; }
+
+/* ===== Contact band ===== */
+.contact-band-wrap { padding: clamp(8px, 2vw, 28px) 0 clamp(40px, 6vw, 90px); }
+.contact-band {
+  display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap;
+  background: #f9c9c4; border-radius: 28px; padding: clamp(24px, 3.6vw, 52px) clamp(24px, 4vw, 64px);
+}
+.cb-left p { font-size: clamp(1.19rem, calc(1.71 * var(--vw)), 1.5rem); line-height: 1.4; }
+.cb-left .pill { margin-top: 22px; font-size: 1.0062rem; }
+.cb-right { display: grid; gap: 8px; }
+.social { display: flex; gap: 18px; margin-bottom: 12px; }
+.social a { display: block; width: 38px; height: 38px; transition: transform .25s var(--ease); }
+.social a:hover { transform: translateY(-4px) rotate(-6deg); }
+.social svg { width: 100%; height: 100%; }
+.site-url { color: inherit; text-decoration: none; font-size: clamp(1.0062rem, calc(1.38 * var(--vw)), 1.2219rem); }
+.site-url:hover { text-decoration: underline; }
+.copy { font-size: clamp(1.0062rem, calc(1.38 * var(--vw)), 1.2219rem); }
+
+/* ===== Footer ===== */
+
+/* ===== Company dialog ===== */
+.pill-outline { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.pill-outline:hover { background: var(--ink); color: #fff; }
+.company-dialog { border: 0; border-radius: 28px; padding: 0; width: min(960px, calc(100vw - 32px)); max-height: min(86vh, 820px); box-shadow: 0 30px 80px rgba(0,0,0,.3); overflow: hidden; }
+.company-dialog::backdrop { background: rgba(10, 25, 30, .55); backdrop-filter: blur(4px); }
+.company-dialog[open] { animation: dialog-in .35s var(--ease); display: flex; }
+.company-inner { position: relative; overflow-y: auto; width: 100%; padding: clamp(24px, 4vw, 44px); display: grid; gap: 16px; align-content: start;
+  background: linear-gradient(180deg, var(--mint) 0, #fff 150px); }
+.company-logo { height: clamp(36px, 5vw, 52px); width: auto; max-width: 70%; object-fit: contain; object-position: left; mix-blend-mode: multiply; }
+.company-inner h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } /* name is in the logo; kept for screen readers */
+.company-body { display: grid; gap: 14px; margin-top: 8px; }
+.company-body p { font-size: clamp(1.19rem, calc(1.64 * var(--vw)), 1.345rem); line-height: 1.6; color: #26363d; }
+.company-body p:first-child { font-size: clamp(1.345rem, calc(2.02 * var(--vw)), 1.58rem); font-weight: 500; line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+.company-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.company-actions a[hidden] { display: none; }
+
+/* Gin has the longest text, so its pop-up is wider and sets the body in two columns to fit without scrolling */
+.company-dialog[data-company="gin"] { width: min(1180px, calc(100vw - 32px)); max-height: calc(100vh - 32px); max-height: calc(100svh - 32px); }
+.company-dialog[data-company="gin"] .company-inner { gap: 10px; padding: clamp(20px, 2.6vw, 34px) clamp(24px, 3.4vw, 48px); }
+.company-dialog[data-company="gin"] .company-body { display: block; column-count: 2; column-gap: clamp(28px, 4vw, 56px); margin-top: 4px; }
+.company-dialog[data-company="gin"] .company-body p { font-size: clamp(1.06rem, calc(1.46 * var(--vw)), 1.25rem); line-height: 1.55; margin: 0 0 .8em; break-inside: avoid; }
+.company-dialog[data-company="gin"] .company-body p:first-child { font-size: clamp(1.12rem, calc(1.6 * var(--vw)), 1.32rem); column-span: all; margin-bottom: .9em; }
+.company-dialog[data-company="gin"] .company-actions { margin-top: 4px; }
+@media (max-width: 760px) {
+  .company-dialog[data-company="gin"] .company-body { column-count: 1; }
+  .company-dialog[data-company="gin"] .company-inner { gap: 8px; padding: 18px 20px 20px; }
+  .company-dialog[data-company="gin"] .company-body p { font-size: .9rem; line-height: 1.42; margin-bottom: .6em; }
+  .company-dialog[data-company="gin"] .company-body p:first-child { font-size: 1rem; line-height: 1.38; margin-bottom: .6em; }
+  .company-dialog[data-company="gin"] .company-actions .pill { padding-block: .55em; }
+}
+
+/* ===== Dialog ===== */
+.contact-dialog { border: 0; border-radius: 24px; padding: 0; width: min(520px, calc(100vw - 32px)); box-shadow: 0 30px 80px rgba(0,0,0,.3); }
+.contact-dialog::backdrop { background: rgba(10, 25, 30, .55); backdrop-filter: blur(4px); }
+.contact-dialog[open] { animation: dialog-in .35s var(--ease); }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.contact-form, .contact-thanks { position: relative; display: grid; gap: 14px; padding: clamp(24px, 4vw, 40px); }
+.contact-form[hidden], .contact-thanks[hidden] { display: none; }
+.contact-form h2, .contact-thanks h2 { font-weight: 500; letter-spacing: -.03em; font-size: 2.1562rem; }
+.contact-form .sub, .contact-thanks p { font-size: 1.1rem; letter-spacing: .04em; margin: 0; }
+.contact-form label { display: grid; gap: 6px; font-size: 0.9344rem; font-weight: 500; color: #333; }
+.contact-form input, .contact-form select, .contact-form textarea {
+  font: inherit; padding: 12px 14px; border: 1.5px solid #dcdcdc; border-radius: 12px; background: #fafafa; width: 100%;
+  transition: border-color .2s, box-shadow .2s;
+}
+.contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { outline: 0; border-color: var(--navy); box-shadow: 0 0 0 4px rgba(18,58,79,.12); }
+.contact-form input.invalid { border-color: #c0392b; }
+.form-error { color: #c0392b; font-size: 0.9344rem; }
+.contact-form .pill, .contact-thanks .pill { justify-self: start; }
+.close { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--mint); font-size: 1.725rem; line-height: 1; display: grid; place-items: center; transition: transform .25s var(--ease); }
+.close:hover { transform: rotate(90deg); }
+
+/* ===== Scroll reveal ===== */
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.js .reveal.in { opacity: 1; transform: none; }
+
+/* ===== Full-screen sections ===== */
+:root { --hh: clamp(86px, 10vw, 124px); } /* room for the fixed header */
+.hero, .about-tour, .agenda, .portfolio, .team, .last-screen {
+  min-height: 100vh; min-height: 100svh;
+}
+.about-tour, .agenda, .portfolio, .team, .last-screen {
+  display: flex; flex-direction: column; justify-content: center;
+  padding-top: calc(var(--hh) + .5rem); padding-bottom: 2rem;
+}
+/* Spacing also follows window height so every screen fits */
+.hero { min-height: max(100vh, 560px); min-height: max(100svh, 560px); justify-content: flex-start; padding-top: calc(var(--hh) + .5rem); padding-bottom: clamp(20px, 5vh, 80px); }
+.hero-copy { margin-block: auto; } /* centres the text vertically between the header and the logo row */
+
+/* Hero landmark: an animated WebP (the Statue of Liberty morphing into other landmarks). It plays by itself.
+   script.js draws it on a canvas so every shape stands on one baseline, and measures the text block (see below). */
+.hero-statue {
+  display: block; position: absolute; z-index: 0; pointer-events: none; /* above the bottom fade, below the text and logos; no entrance fade: it is on screen from the start */
+}
+/* The roadshow orbit: an animated WebP (960x640) that plays by itself. It fills the box and keeps its proportions. */
+.hero-statue img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+@keyframes statue-in { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+
+/* Wide windows: the animation sits to the right of the text, sized, centred and placed from the text block.
+   script.js measures it and sets --st-s / --st-x / --st-y (the artwork fills the middle 88% of a square canvas). */
+@media (min-width: 961px) {
+  .hero-statue { width: var(--st-s, 520px); height: var(--st-s, 520px); left: var(--st-x, 60%); top: var(--st-y, 15%); }
+}
+
+/* Narrower windows: there is no room beside the text any more, so the animation moves down and sits
+   centred under the Texas / New York buttons, above the logo row. */
+@media (max-width: 960px) {
+  .hero-copy { order: 1; margin-block: auto 0; max-width: none; }
+  .hero-statue {
+    order: 2; position: relative; flex: none;
+    width: 100%; height: clamp(220px, 37vh, 520px); /* larger than the original */
+    margin: clamp(10px, 2.5vh, 28px) 0 clamp(10px, 2.5vh, 24px);
+    display: flex; justify-content: center; align-items: flex-end;
+  }
+  .hero-statue img { width: auto; height: 100%; aspect-ratio: 1; max-width: 100%; }
+  .trust { order: 3; margin-top: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-statue { animation: none; } }
+.hero::after { /* long, eased fade into the exact colour of the page behind the next section, so there is no visible edge */
+  content: ""; position: absolute; inset: auto 0 -2px 0; height: calc(clamp(120px, 30vh, 340px) + 2px); z-index: -1; pointer-events: none;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--page-bg, #f8d2cf) 12%, transparent) 20%,
+    color-mix(in srgb, var(--page-bg, #f8d2cf) 35%, transparent) 42%,
+    color-mix(in srgb, var(--page-bg, #f8d2cf) 65%, transparent) 65%,
+    color-mix(in srgb, var(--page-bg, #f8d2cf) 90%, transparent) 86%,
+    var(--page-bg, #f8d2cf) 100%);
+}
+.hero-copy p { margin-top: clamp(10px, 2vh, 28px); }
+.hero-actions { margin-top: clamp(14px, 2.6vh, 38px); }
+.trust { margin-top: clamp(14px, 4vh, 48px); }
+
+.agenda-grid { margin-top: clamp(12px, 3vh, 44px); }
+
+.last-screen { gap: clamp(14px, 4vh, 64px); }
+.about-copy > p:not(.eyebrow) { margin-top: clamp(8px, 1.8vh, 18px); }
+.stats { gap: clamp(8px, min(2.6vw, 2.6vh), 40px); }
+.contact-band { padding: clamp(14px, min(3.6vw, 4.5vh), 52px) clamp(24px, 4vw, 64px); }
+.cb-left .pill { margin-top: clamp(10px, 2.2vh, 22px); }
+.social { margin-bottom: clamp(6px, 1.4vh, 12px); }
+.stats { padding-top: 0; }
+.about-tour { padding-inline: var(--pad); }
+.agenda, .portfolio, .team { padding-inline: 0; }
+.last-screen { gap: clamp(28px, 5vw, 64px); }
+.last-screen > section { padding-block: 0; }
+html { scroll-padding-top: 0; }
+
+/* About the tour + Agenda sit close together: they are only as tall as their content, not a full screen each.
+   (Anchor links still land below the fixed header thanks to scroll-margin.) */
+.about-tour, .agenda, .portfolio { min-height: 0; scroll-margin-top: var(--hh); }
+/* breathing room between the pages. Page 2 -> 3 is the larger gap (about 320px at 1440x900),
+   page 3 -> 4 the smaller one (about 240px): each gap is a bottom padding plus the next page's top padding. */
+.about-tour { padding-top: clamp(125px, 17vh, 210px); padding-bottom: clamp(70px, 15vh, 165px); }
+.agenda { padding-top: clamp(130px, 25vh, 260px); padding-bottom: clamp(50px, 11vh, 130px); }
+/* One-line Texas / New York skyline along the bottom of the "About the tour" card.
+   The PNG has a white background, so multiply drops it and keeps only the line. */
+.about-tour { padding-bottom: 0; }
+/* (The pause on "About the tour" is handled in script.js, "Reading pause".) */
+.tour-skyline { display: block; width: min(100%, 1500px); height: auto; margin: clamp(40px, 8vh, 90px) auto 0; align-self: center; pointer-events: none; /* skyline-texas-newyork-line.png: the original line drawing as pure black on a transparent background */ user-select: none;
+  /* --draw (0 to 1) is set from script.js as you scroll: the line is revealed from left to right. Without JS it is fully drawn. */
+  --draw: 1;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%));
+          mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%)); }
+.portfolio { padding-top: clamp(50px, 11vh, 130px); padding-bottom: clamp(48px, 7vh, 90px); }
+/* all three city panels share one grid cell, so the Agenda is always as tall as the New York one (the tallest):
+   picking Dallas or Austin never makes the page shorter, and nothing below moves */
+.panels { display: grid; }
+.panel { grid-area: 1 / 1; display: flex; flex-direction: column; } /* stretches to the tallest panel, so the 1:1 link can sit at the bottom of the card */
+.cities { min-width: 0; }
+.cities > .meet-link { margin-top: clamp(18px, 3.5vh, 34px); } /* the 1:1 link sits right under the list of locations */
+.part-label { margin: clamp(.9rem, 2.2vh, 1.4rem) 0 .55rem; font-family: var(--font-wide); font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #6a6a6a; }
+.day-part:first-child .part-label { margin-top: 0; }
+.panel[hidden] { display: block; visibility: hidden; pointer-events: none; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1100px) {
+  .team-track { --per: 3.2; }
+}
+@media (max-width: 900px) {
+  .nav-toggle { display: block; z-index: 2; }
+  .primary-nav {
+    position: fixed; inset: 0; z-index: 1; flex-direction: column; justify-content: center; gap: 34px;
+    background: rgba(255,255,255,.97); backdrop-filter: blur(16px);
+    opacity: 0; visibility: hidden; transform: translateY(-12px); transition: opacity .3s, transform .3s var(--ease), visibility .3s;
+  }
+  .primary-nav.open { opacity: 1; visibility: visible; transform: none; }
+  .primary-nav ul { flex-direction: column; align-items: center; gap: 18px; }
+  .primary-nav a { font-size: 2.0125rem; font-weight: 300; letter-spacing: -.02em; }
+  .primary-nav .pill { font-size: 1.15rem; }
+  .site-header { z-index: 60; }
+
+  /* smaller windows: no sideways scrolling any more. Three logos on the first line; Notion and Netflix drop to a second line, centred under them */
+  .trust { flex-direction: column; gap: 12px; } /* no room beside the logos here, so the label goes above them */
+  .trust-label { text-align: center; }
+  .trust-row { --trust-gap: 18px; flex-wrap: wrap; justify-content: center; row-gap: 18px; column-gap: var(--trust-gap); padding: 6px 12px; margin-inline: auto; width: 100%; }
+  .brand { flex: 0 0 calc((100% - 2 * var(--trust-gap)) / 3); justify-content: center; text-align: center; }
+
+  .about-grid { grid-template-columns: 1fr; }
+  .stats { padding-top: 10px; grid-template-columns: repeat(3, auto); justify-content: start; gap: 24px 36px; }
+  .stat-num, .stat-label { font-size: clamp(1.4375rem, calc(5.29 * var(--vw)), 2.3rem); }
+  .cards { grid-template-columns: minmax(0, 1fr); max-width: 30.1875rem; margin-inline: auto; }
+  /* stacked cards (one column): logo, description and arrow sit side by side in one row, so nothing can overlap.
+     Short landscape windows keep three cards across and use the compact column layout instead. */
+  @media (min-height: 701px), (max-aspect-ratio: 1/1) {
+    .logo-card {
+      min-height: 0; display: grid; align-items: center; gap: .5rem 1rem; padding: .8rem 1.1rem .8rem;
+      grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; grid-template-areas: "top top top" "logo line go";
+    }
+    .pc-top { grid-area: top; }
+    .pc-logo { grid-area: logo; min-height: 3rem; justify-items: start; }
+    .pc-logo img { max-width: 100%; max-height: 2.4rem; }
+    .pc-bottom { display: contents; }
+    .pc-line { grid-area: line; max-width: none; }
+    .pc-go { grid-area: go; }
+  }
+}
+@media (max-width: 720px) {
+  .team-track { --per: 1.6; }
+  /* narrow windows: the cities become a row above the events */
+  .agenda-grid { grid-template-columns: 1fr; gap: 0; }
+  .tabs { flex-direction: row; gap: 0 22px; border-top: 0; border-bottom: 1px solid rgba(18, 58, 79, .18); }
+  .tab { width: auto; border-bottom: 0; padding: .6rem 0; }
+  .tab .num, .tab .tab-date { display: none; }
+  .tab .tab-name { font-size: 1.4rem; }
+  .events { border-top: 0; }
+  .team-head { align-items: flex-start; flex-direction: column; }
+  .contact-band { flex-direction: column; align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .team-track { --per: 1.25; }
+  .hero-actions .pill { flex: 1 1 auto; justify-content: center; }
+}
+
+/* About Viola: stats column matches the height and rhythm of the text on the left */
+@media (min-width: 901px) {
+  .about-grid { align-items: stretch; }
+  .stats { display: flex; flex-direction: column; justify-content: space-between; gap: 0; justify-self: start; width: max-content; min-width: 13rem; }
+  .stats li { display: grid; gap: .1em; padding-top: .55rem; border-top: 1.5px solid rgba(18, 58, 79, .18); line-height: 1.12; }
+  .stats li:first-child { padding-top: 0; border-top: 0; }
+  /* the numbers start level with the big "Viola Ventures" heading, not with the small "About Viola" label above it:
+     skip the label's height (1.0062rem at line-height 1.5) plus the 12px gap under it */
+  .stats { margin-top: calc(1.0062rem * 1.5 + 12px); }
+  .stat-num, .stat-label { font-size: clamp(1.5rem, calc(2.75 * var(--vw)), 3.4rem); } /* sized so the three numbers fit between the heading line and the end of the text */
+  .stats li { padding-top: .4rem; }
+  .about-grid { gap: clamp(24px, 3.5vw, 56px); }
+}
+
+/* Compact mode: short landscape windows (laptops with toolbars, small panes) */
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) {
+  :root { --hh: 60px; }
+  .header-inner { padding-block: 8px; }
+  .site-header.scrolled .header-inner { padding-block: 5px; }
+  .logo img { height: 44px; }
+  .team, .last-screen { padding-top: calc(var(--hh) + .1rem); padding-bottom: .6rem; }
+  .hero { padding-top: 70px; padding-bottom: 12px; }
+  .hero h1 { line-height: 1; font-size: clamp(2.1rem, calc(4.7 * var(--vw)), 4.4rem); }
+  .hero-copy p { font-size: clamp(1.01rem, calc(1.27 * var(--vw)), 1.21rem); }
+  .hero-actions .pill { padding-block: .55em; }
+  .trust { margin-top: 8px; }
+  .brand-amazon, .brand-hubspot, .brand-notion, .brand-dribbble { font-size: 1.1rem; }
+  .brand-netflix { font-size: 1.4rem; }
+  .h-xl { font-size: clamp(1.6rem, calc(3 * var(--vw)), 3.2rem); }
+  .sub, .about-tour .lead { font-size: clamp(.97rem, calc(1.155 * var(--vw)), 1.1rem); line-height: 1.55; }
+  .tab { padding-block: .45rem; }
+  .tab .tab-name { font-size: clamp(1.2rem, calc(2.4 * var(--vw)), 2rem); }
+  .event { padding-block: .45rem; }
+  .ev-main h3 { font-size: clamp(1rem, calc(1.5 * var(--vw)), 1.3rem); }
+  .ev-main p { font-size: .93rem; margin-top: .1rem; }
+  .meet-link { margin-top: 10px; font-size: .95rem; }
+  .about-copy > p:not(.eyebrow) { font-size: clamp(1.05rem, calc(1.155 * var(--vw)), 1.1rem); line-height: 1.45; }
+  .h-spaced { font-size: clamp(1.5rem, calc(2.6 * var(--vw)), 2.8rem); }
+  .stat-num, .stat-label { font-size: clamp(1rem, calc(1.7 * var(--vw)), 2.3rem); }
+  .team-head + .team-track { margin-top: 18px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; gap: 12px; margin-top: 14px; }
+  .logo-card { min-height: clamp(116px, 30vh, 190px); padding: .6rem .8rem; border-radius: 18px; }
+  .pc-line { display: none; }
+  .pc-go { width: 1.7rem; height: 1.7rem; font-size: .85rem; }
+  .primary-nav a { font-size: .85rem; }
+}
+
+/* Compact mode: phones and narrow windows, so each screen shows its text without scrolling where possible */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .agenda .h-xl, .portfolio .h-xl, .team .h-xl { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+  .agenda-grid { margin-top: 14px; }
+  .tabs { gap: 0 18px; }
+  .tab .tab-name { font-size: 1.15rem; }
+  .event { grid-template-columns: 1.8rem minmax(0, 1fr); gap: .5rem; padding-block: .5rem; }
+  .ev-main h3 { font-size: 1.05rem; }
+  .ev-main p { font-size: .93rem; }
+  .meet-link { margin-top: 12px; font-size: .95rem; }
+  .logo-card { min-height: 92px; padding: .6rem .9rem; border-radius: 18px; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "logo go"; }
+  .pc-top, .pc-line { display: none; }
+  .pc-logo { padding-left: .2rem; min-height: 2.6rem; }
+  .pc-logo img { max-width: 44%; max-height: 2.1rem; }
+  .cards { gap: 10px; margin-top: 18px; }
+  .about-copy > p:not(.eyebrow) { font-size: .95rem; line-height: 1.45; margin-top: 8px; }
+  .h-spaced { font-size: 1.7rem; margin-top: 6px; }
+  .stats { gap: 10px 22px; }
+  .stat-num, .stat-label { font-size: 1.05rem; }
+  .contact-band { padding: 16px 18px; gap: 12px; }
+  .cb-left .pill { margin-top: 10px; }
+  .last-screen { gap: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .js .reveal { opacity: 1; transform: none; }
+  .blob { animation: none; }
+  body { transition: none; }
+}
+
+/* ===== Hero countdown + add to calendar ===== */
+.hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.6rem; margin-top: clamp(14px, 2.6vh, 30px); }
+.cal-link { display: inline-flex; align-items: center; gap: .55rem; background: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; padding: 0 0 .2em; font: inherit; font-weight: 500; font-size: .95rem; color: var(--ink); cursor: pointer; }
+.cal-link svg { width: 1.05em; height: 1.05em; }
+.cal-link:hover { border-bottom-color: transparent; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .hero-meta { margin-top: 8px; gap: .4rem 1.2rem; } }
+
+/* phones: the countdown row needs room, so the animation under the buttons is a little shorter */
+@media (max-width: 600px) { .hero-statue { height: clamp(210px, 29vh, 460px); } }
+
+/* countdown numbers in Inter; the "Add to calendar" underline sits lower */
+.cal-link { padding-bottom: .5em; }
+.cal-link { padding-bottom: .9em; }
+/* the whole countdown row (label, numbers, Add to calendar) sits lower, away from the buttons */
+.hero-meta { margin-top: clamp(26px, 5.5vh, 60px); }
+.cal-link { padding-bottom: .5em; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .hero-meta { margin-top: 18px; } }
+
+/* ===== Narrow windows: hero text and About Viola numbers centred ===== */
+@media (max-width: 960px) {
+  .hero-copy { text-align: center; }
+  .hero-copy p { margin-inline: auto; }
+  .hero-actions { justify-content: center; }
+  .hero-meta { justify-content: center; }
+}
+@media (max-width: 960px) {
+  /* same switch point as the hero: the numbers drop below the text as one centred row */
+  .about-grid { grid-template-columns: 1fr; align-items: start; }
+  .stats {
+    display: grid; grid-template-columns: repeat(3, auto); justify-content: center; justify-items: center; text-align: center;
+    gap: 16px clamp(24px, 6vw, 56px); width: auto; min-width: 0; margin-top: 8px; padding-top: 10px; justify-self: center;
+  }
+  .stats li, .stats li:first-child { display: block; padding-top: 0; border-top: 0; text-align: center; }
+  .stat-num, .stat-label { font-size: clamp(1.25rem, 4.6vw, 2.1rem); }
+}
+/* ===== Everything below the hero is centred on the page ===== */
+/* Agenda: title centred, the city list + events block centred under it */
+.agenda .container { text-align: center; }
+.agenda-grid { grid-template-columns: minmax(0, 26rem) minmax(0, 34rem); justify-content: center; text-align: left; }
+.panels { max-width: none; }
+/* "Agenda / Join us" sits top-left above the cities; on the right, a short note about the events */
+.agenda-head { align-self: end; text-align: left; }
+.agenda-head .h-xl { margin-top: 10px; }
+.agenda-intro { align-self: end; margin: 0 0 calc(var(--agenda-rowgap) * -1 + 12px); /* drops the note into the row gap so its last line sits just above the line over the cities */ text-align: left; font-size: clamp(1.12rem, calc(1.485 * var(--vw)), 1.32rem); line-height: 1.55; color: var(--ink-soft); max-width: 34rem; }
+.agenda-grid { --agenda-rowgap: clamp(20px, 4vh, 44px); row-gap: var(--agenda-rowgap); }
+.agenda-grid > .panels { margin-top: 12px; } /* keeps the Morning / Evening label clear of the note above it */
+@media (max-width: 720px) {
+  .agenda-head, .agenda-intro { text-align: center; }
+  .agenda-intro { margin: 0 auto; }
+  .agenda-grid { grid-template-columns: minmax(0, 1fr); }
+  .tabs { justify-content: center; }
+  .event { grid-template-columns: minmax(0, 1fr); text-align: center; }
+  .ev-num { display: none; }
+  .part-label { text-align: center; }
+  .meet-link { display: flex; width: max-content; margin-inline: auto; }
+}
+/* Portfolio: title, intro text and the big outlined word all centred */
+.portfolio .container { text-align: center; }
+.sub-wide { margin-inline: auto; }
+/* About Viola: text in one centred column, the three numbers in a centred row under it */
+.about-grid { grid-template-columns: minmax(0, 50rem); justify-content: center; align-items: start; text-align: center; }
+.about-copy { margin-inline: auto; }
+.stats {
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: center; justify-items: center; text-align: center;
+  gap: 12px clamp(28px, 6vw, 80px); width: auto; min-width: 0; justify-self: center; padding-top: 0; margin-top: clamp(6px, 1.5vh, 16px);
+}
+.stats li, .stats li:first-child { display: block; padding-top: 0; border-top: 0; text-align: center; }
+/* Contact band: stacked and centred */
+.contact-band { flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: clamp(12px, 2.4vh, 24px); }
+.cb-right { justify-items: center; }
+.social { justify-content: center; }
+/* keep the last screen within one window: wider text column, band as a centred row on wide windows */
+.about-grid { grid-template-columns: minmax(0, 60rem); }
+.about-copy { max-width: 60rem; }
+.last-screen { gap: clamp(16px, 4vh, 48px); }
+@media (min-width: 800px) {
+  /* wide windows: the question text and the links/copyright sit side by side, centred, and never wrap under each other */
+  .contact-band { flex-direction: row; flex-wrap: nowrap; justify-content: center; align-items: center; gap: clamp(28px, 6vw, 96px); text-align: center; }
+  .cb-left, .cb-right { min-width: 0; }
+}
+
+/* ===== Texas: add to calendar card ===== */
+.texas-inner { position: relative; display: grid; gap: 14px; padding: clamp(24px, 4vw, 40px); text-align: center; justify-items: center; }
+.cal-step { display: grid; gap: 14px; justify-items: center; width: 100%; }
+.cal-step[hidden] { display: none; }
+.texas-inner h2 { font-weight: 500; letter-spacing: -.03em; font-size: 1.8rem; margin: 0; }
+.texas-inner .sub { margin: 0; font-size: 1.1rem; letter-spacing: .04em; }
+.texas-actions { display: grid; gap: 10px; width: 100%; margin-top: 6px; }
+.texas-actions .pill { justify-content: center; }
+.texas-agenda { display: inline-flex; align-items: center; gap: .6em; margin-top: 6px; padding: 0 0 .25em; background: none; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; font: inherit; font-weight: 500; font-size: 1rem; color: var(--ink); cursor: pointer; }
+.texas-agenda .arrow { width: .95em; height: .95em; transition: transform .25s var(--ease); }
+.texas-agenda:hover .arrow { transform: translateX(5px); }
+
+/* no single word left alone on the last line: centred paragraphs and headings wrap in evenly balanced lines */
+.about-copy > p, .about-tour .lead, .about-tour h2, .portfolio .sub, .h-xl, .cb-left p, .hero-copy p { text-wrap: balance; }
+
+/* slimmer green contact band */
+.contact-band { padding-block: clamp(10px, 2vh, 22px); }
+.cb-left .pill { margin-top: clamp(8px, 1.4vh, 14px); padding-block: .6em; }
+.cb-left p { line-height: 1.3; }
+.cb-right { gap: 4px; }
+.social { margin-bottom: 6px; }
+.social a { width: 32px; height: 32px; }
+
+/* ===== Opening screen =====
+   0s     the full logo is on screen from the very first frame (no fade-in), over the hero's own background
+   0.55s  the words slide away, leaving only the V, which glides to the middle of the screen
+   1.5s   the V fades out (and grows a little) while the hero's text, header and animation fade in
+   index.html lets the page scroll at 1.5s and removes this layer for good at 2.0s.
+   The screen has NO background of its own: the real hero is underneath, with its content hidden, so there is no
+   colour change or jump when it fades away. The scroll bar's space is always reserved (html scrollbar-gutter), so locking
+   and unlocking the scroll does not shift the layout. */
+.intro { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: transparent;
+  animation: intro-out .45s 1.5s ease forwards; }
+.intro-logo { width: min(80vw, 640px); aspect-ratio: 714 / 240; clip-path: inset(0 0 0 0); animation: intro-collapse .6s .55s cubic-bezier(.76, 0, .24, 1) forwards, intro-grow .45s 1.5s ease forwards; }
+.intro-logo img { display: block; width: 100%; height: 100%; }
+/* in this logo the V is the left 0-42% of the picture and its middle is at 21%: cut away everything to the right of it and slide it to the centre */
+@keyframes intro-collapse { to { clip-path: inset(0 57% 0 0); transform: translateX(29%); } }
+@keyframes intro-grow { to { scale: 1.25; } }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+@keyframes intro-reveal { from { opacity: 0; } }
+html.intro-on { overflow: hidden; }
+/* the hero's content waits (invisible) until the intro lets go, then fades in */
+.site-header, .hero-copy, .trust, .hero-statue { animation: intro-reveal .6s ease backwards; }
+html.intro-on .site-header, html.intro-on .hero-copy, html.intro-on .trust, html.intro-on .hero-statue { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .intro { display: none; } .site-header, .hero-copy, .trust, .hero-statue { animation: none; } }
+
+/* Gin logo drawn fully black (the file has a purple icon): applies to the portfolio card and to the pop-up */
+img[src$="logo-gin.png"] { filter: brightness(0); }
