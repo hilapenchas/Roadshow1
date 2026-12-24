@@ -450,11 +450,12 @@
   }));
   $$('[data-close-contact]').forEach((el) => el.addEventListener('click', () => dialog.close()));
   dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }); // click backdrop
+  // The site has no server, so "sending" opens the visitor's own email app with the message already filled in.
+  const CONTACT_EMAIL = 'meravm@viola-group.com';
+  const mailLink = $('#contact-mail-link');
   form.addEventListener('submit', (e) => {
-    const submitter = e.submitter;
-    if (submitter && submitter.value === 'cancel') return; // native close
     e.preventDefault();
-    const { name, email } = form.elements;
+    const { name, email, topic, message } = form.elements;
     const bad = [];
     if (!name.value.trim()) bad.push(name);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.value.trim())) bad.push(email);
@@ -465,9 +466,18 @@
       bad[0].focus();
       return;
     }
-    // Front-end demo only: wire this up to your backend / form service.
+    const subject = `Cyber Tour: ${topic.value} (${name.value.trim()})`;
+    const body = [
+      `Name: ${name.value.trim()}`,
+      `Work email: ${email.value.trim()}`,
+      `Interested in: ${topic.value}`,
+      '',
+      message.value.trim().replace(/\r?\n/g, '\r\n'),
+    ].join('\r\n');
+    mailLink.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     errorEl.hidden = true;
     form.hidden = true; thanks.hidden = false;
+    mailLink.click(); // the link stays on screen in case the email app didn't open
     form.reset();
   });
 

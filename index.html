@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;700;800&family=Orbitron:wght@400;500;600&family=Outfit:wght@300;500;600&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
   <script>
     /* Always open (and refresh) on the home screen: don't let the browser restore the old scroll position, and drop any #section from the address. Menu links still work once the page is open. */
     (function () {
@@ -188,7 +188,7 @@
     <section class="portfolio reveal" id="portfolio" aria-labelledby="portfolio-h">
       <div class="container">
         <p class="eyebrow eyebrow-left">Meet the Portfolio</p>
-        <h2 id="portfolio-h" class="h-xl">Israel's leading Cyber Secuirty Companies</h2>
+        <h2 id="portfolio-h" class="h-xl">Israel's leading Cyber Security Companies</h2>
         <p class="sub sub-wide">We back the next generation of founders and category-defining companies. Explore the portfolio companies joining the roadshow.</p>
 
         <ul class="cards">
@@ -361,7 +361,7 @@
   <!-- ============ Contact dialog ============ -->
   <dialog class="contact-dialog" id="contact-dialog" aria-labelledby="contact-h">
     <form method="dialog" class="contact-form" id="contact-form" novalidate>
-      <button class="close" type="submit" value="cancel" aria-label="Close contact form" formnovalidate>×</button>
+      <button class="close" type="button" data-close-contact aria-label="Close contact form">×</button>
       <h2 id="contact-h">Contact us</h2>
       <p class="sub">Tell us a little about you and we’ll be in touch about the 2027 Cyber Tour.</p>
       <label>Name<input name="name" type="text" autocomplete="name" required></label>
@@ -371,6 +371,7 @@
           <option>General question</option>
           <option>Dallas</option>
           <option>Austin</option>
+          <option>Houston</option>
           <option>New York</option>
           <option>1:1 founder meeting</option>
           <option>Predict</option>
@@ -378,18 +379,19 @@
           <option>Gin</option>
         </select>
       </label>
-      <label>Message<textarea name="message" rows="3"></textarea></label>
+      <label>Message<textarea name="message" rows="3" maxlength="1000"></textarea></label>
       <p class="form-error" id="form-error" role="alert" hidden></p>
-      <button class="pill pill-dark pill-lg" type="submit" value="send">Send message <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="pill pill-dark pill-lg" type="submit" value="send">Continue in email <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </form>
     <div class="contact-thanks" id="contact-thanks" hidden>
       <button class="close" type="button" data-close-contact aria-label="Close">×</button>
-      <h2>Thank you!</h2>
-      <p>Your message is on its way. We’ll get back to you soon.</p>
+      <h2>One more step</h2>
+      <p>Your email app should open with the message ready. Press send there to reach us.</p>
+      <p>Nothing opened? Write to <a id="contact-mail-link" href="mailto:meravm@viola-group.com">meravm@viola-group.com</a></p>
       <button class="pill pill-dark pill-lg" type="button" data-close-contact>Done</button>
     </div>
   </dialog>
 
-  <script src="script.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

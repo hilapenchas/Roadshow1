@@ -408,6 +408,7 @@ img[src$="logo-gin.png"] { filter: brightness(0); }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
 .contact-form, .contact-thanks { position: relative; display: grid; gap: 14px; padding: clamp(24px, 4vw, 40px); }
 .contact-form[hidden], .contact-thanks[hidden] { display: none; }
+#contact-mail-link { white-space: nowrap; }
 .contact-form h2, .contact-thanks h2 { font-weight: 500; letter-spacing: -.03em; font-size: 2.1562rem; }
 .contact-form .sub, .contact-thanks p { font-size: 1.1rem; letter-spacing: .04em; margin: 0; }
 .contact-form label { display: grid; gap: 6px; font-size: 0.9344rem; font-weight: 500; color: #333; }
