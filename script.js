@@ -169,28 +169,40 @@
     check();
   })();
 
-  /* ---------- First screen to "About the tour" ----------
-     One scroll down on the first screen glides to "About the tour", centred in the window.
-     Everything after that scrolls freely. Touch screens, menu links and "reduce motion" are not affected. */
+  /* ---------- One scroll, one card ----------
+     With a mouse or trackpad, each scroll up or down glides to the next card. A card taller than the window
+     scrolls normally until its edge is reached. Touch screens and "reduce motion" scroll freely. */
   (() => {
-    const about = $('.about-tour');
-    if (!about || reduceMotion) return;
-    // the scroll position at which the About screen exactly fills the window (ignoring its "rise in" offset)
-    const target = () => Math.round(about.getBoundingClientRect().top + scrollY - new DOMMatrixReadOnly(getComputedStyle(about).transform).m42);
+    const cards = ['.hero', '.about-tour', '#agenda', '#portfolio', '.last-screen'].map((s) => $(s)).filter(Boolean);
+    if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    // where a card starts on the page (ignoring its "rise in" offset)
+    const topOf = (el) => Math.round(el.getBoundingClientRect().top + scrollY - new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
+    const SLACK = 40; // this close to an edge counts as being on it
+    // the position one scroll leads to, or null to scroll normally
+    const next = (down) => {
+      const tops = cards.map(topOf), y = scrollY, vh = innerHeight;
+      let i = 0;
+      while (i < cards.length - 1 && tops[i + 1] <= y + SLACK) i++;
+      const tall = (j) => cards[j].offsetHeight > vh + SLACK;
+      if (down) return tops[i] + cards[i].offsetHeight > y + vh + SLACK || i === cards.length - 1 ? null : tops[i + 1];
+      if (y > tops[i] + SLACK) return tall(i) ? null : tops[i];
+      if (i === 0) return null;
+      return tall(i - 1) ? tops[i] - vh : tops[i - 1]; // coming back up to a tall card: show its end
+    };
     let gliding = false, started = 0, last = 0;
     addEventListener('wheel', (e) => {
-      if (e.ctrlKey) return; // pinch zoom
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // pinch zoom, sideways swipe
+      if (document.documentElement.classList.contains('intro-on') || document.body.style.overflow === 'hidden' || document.querySelector('dialog[open]')) return;
       const now = performance.now();
       if (gliding) {
-        // the rest of the same flick is ignored, so it does not carry past the card
-        if (now - started < 600 || (now - last < 150 && now - started < 1400)) { e.preventDefault(); last = now; return; }
+        // the rest of the same flick is ignored, so one scroll never skips two cards
+        if (now - started < 600 || (now - last < 150 && now - started < 1800)) { e.preventDefault(); last = now; return; }
         gliding = false;
       }
-      const to = target();
-      const busy = document.documentElement.classList.contains('intro-on') || document.body.style.overflow === 'hidden' || document.querySelector('dialog[open]');
-      // only from the first screen, and only when that screen fits in the window (otherwise its lower part would be skipped)
-      if (busy || e.deltaY <= 0 || scrollY >= to - 40 || to > innerHeight + 40) return;
+      const to = next(e.deltaY > 0);
+      if (to === null) return;
       e.preventDefault();
+      if (Math.abs(e.deltaY) < 4) return; // a resting finger on a trackpad
       gliding = true; started = last = now;
       scrollTo({ top: to, behavior: 'smooth' });
     }, { passive: false });
