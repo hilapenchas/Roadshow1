@@ -843,3 +843,8 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 @media (min-width: 721px) {
   .agenda-grid { --agenda-gap: clamp(28px, 4vw, 64px); grid-template-columns: minmax(0, 22rem) minmax(0, 29rem); }
 }
+
+/* "About the tour": a larger paragraph */
+.about-tour .lead { font-size: clamp(1.45rem, calc(2.1 * var(--vw)), 1.85rem); max-width: 58rem; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .about-tour .lead { font-size: clamp(1.15rem, calc(1.5 * var(--vw)), 1.4rem); } }
+@media (max-width: 600px) { .about-tour .lead { font-size: 1.3rem; } }
