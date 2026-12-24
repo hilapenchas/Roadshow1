@@ -509,9 +509,12 @@ html { scroll-padding-top: 0; }
    The PNG has a white background, so multiply drops it and keeps only the line. */
 .about-tour { padding-bottom: 0; }
 /* (The pause on "About the tour" is handled in script.js, "Reading pause".) */
-.tour-skyline { display: block; width: min(100%, 1500px); height: auto; margin: clamp(40px, 8vh, 90px) auto 0; align-self: center; pointer-events: none; /* skyline-texas-newyork-line.png: the original line drawing as pure black on a transparent background */ user-select: none;
-  /* --draw (0 to 1) is set from script.js as you scroll: the line is revealed from left to right. Without JS it is fully drawn. */
-  --draw: 1;
+.tour-skyline { display: block; width: min(100%, 1500px); height: auto; margin: clamp(40px, 8vh, 90px) auto 0; align-self: center; pointer-events: none; /* skyline-texas-newyork-line-thin.png: the line drawing as pure black on a transparent background, with thinned strokes */ user-select: none; }
+/* The text is as wide as the skyline, so one left-to-right edge loads both together. */
+.about-copy-tour { display: flex; flex-direction: column; width: min(100%, 1500px); align-self: center; }
+/* --draw (0 to 1) is set from script.js as you scroll: text and line are revealed from left to right. Without JS they are fully shown. */
+.about-tour { --draw: 1; }
+.about-copy-tour, .tour-skyline {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%));
           mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%)); }
 .portfolio { padding-top: clamp(50px, 11vh, 130px); padding-bottom: clamp(48px, 7vh, 90px); }

@@ -95,7 +95,7 @@
     const SPEED = 1.3;         // fastest the line may be drawn (share of the skyline per second), so a hard flick still shows it growing
     let armed = true, holding = false, ready = false, lastInput = 0, lastY = scrollY, mouseDown = false;
     let draw = STUB, want = STUB, raf = 0, lastT = 0, doneTimer = 0;
-    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); sky.style.setProperty('--draw', draw.toFixed(4)); };
+    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); about.style.setProperty('--draw', draw.toFixed(4)); }; // the text and the skyline share it
     const targetY = () => {
       const lift = new DOMMatrixReadOnly(getComputedStyle(about).transform).m42;
       const b = sky.getBoundingClientRect();
@@ -127,7 +127,13 @@
       };
       requestAnimationFrame(wait);
     };
-    const noteInput = () => { lastInput = performance.now(); };
+    let jumping = false;       // true while a menu link or button is carrying the page somewhere else: no pause then
+    const noteInput = () => { lastInput = performance.now(); jumping = false; };
+    addEventListener('click', (e) => {
+      const link = e.target.closest && e.target.closest('a[href^="#"], [data-goto-stop]');
+      if (!link || link.getAttribute('href') === '#hero') return;
+      jumping = true; armed = false; release(); setDraw(1);
+    }, true);
     addEventListener('wheel', (e) => {
       noteInput();
       const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
@@ -154,7 +160,7 @@
     addEventListener('mouseup', () => { mouseDown = false; });
     addEventListener('scroll', () => {
       const y = scrollY, prev = lastY, down = y > prev; lastY = y;
-      if (blocked()) return;
+      if (jumping || blocked()) return;
       const t = targetY();
       if (holding) {
         if (mouseDown && Math.abs(y - t) > 40) { setDraw(1); release(); return; }          // dragged away with the scroll bar: show it finished
