@@ -426,6 +426,7 @@ img[src$="logo-gin.png"] { filter: brightness(0); }
 /* ===== Scroll reveal ===== */
 .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
 .js .reveal.in { opacity: 1; transform: none; }
+.js .reveal.instant, .js .reveal.instant .pcard { transition: none; } /* reached from the menu: shown at once */
 
 /* ===== Full-screen sections ===== */
 :root { --hh: clamp(86px, 10vw, 124px); } /* room for the fixed header */
@@ -510,11 +511,15 @@ html { scroll-padding-top: 0; }
 .about-tour { padding-bottom: 0; }
 /* (The pause on "About the tour" is handled in script.js, "Reading pause".) */
 .tour-skyline { display: block; width: min(100%, 1500px); height: auto; margin: clamp(40px, 8vh, 90px) auto 0; align-self: center; pointer-events: none; /* skyline-texas-newyork-line-thin.png: the line drawing as pure black on a transparent background, with thinned strokes */ user-select: none; }
-/* The text is as wide as the skyline, so one left-to-right edge loads both together. */
-.about-copy-tour { display: flex; flex-direction: column; width: min(100%, 1500px); align-self: center; }
-/* --draw (0 to 1) is set from script.js as you scroll: text and line are revealed from left to right. Without JS they are fully shown. */
+/* The text types itself while the line draws (script.js); the cursor marks where it has got to. */
+.about-copy-tour { position: relative; display: flex; flex-direction: column; width: min(100%, 1500px); align-self: center; }
+::highlight(untyped) { color: transparent; }
+.type-caret { position: absolute; top: 0; left: 0; width: 2px; margin-left: 2px; background: var(--ink); pointer-events: none; animation: caret-blink 1s steps(1) infinite; }
+.type-caret[hidden] { display: none; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+/* --draw (0 to 1) is set from script.js as you scroll: the line is revealed from left to right. Without JS it is fully shown. */
 .about-tour { --draw: 1; }
-.about-copy-tour, .tour-skyline {
+.tour-skyline {
   -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%));
           mask-image: linear-gradient(90deg, #000 calc(var(--draw) * 100%), transparent calc(var(--draw) * 100% + 2.5%)); }
 .portfolio { padding-top: clamp(50px, 11vh, 130px); padding-bottom: clamp(48px, 7vh, 90px); }

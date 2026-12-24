@@ -63,16 +63,19 @@
       else if (e.key === 'End') { e.preventDefault(); selectStop(tabs.at(-1).dataset.stop, true); }
     });
   });
-  // Going to the Agenda scrolls so its content (title, cities, events) is centred in the space below the header
-  const centerAgenda = () => {
-    const sec = $('#agenda'), box = $('#agenda .container');
-    if (!sec || !box) return;
+  // Where a screen comes to rest: its content centred in the space below the header
+  const restY = (sec) => {
+    const box = $('.container', sec);
     const lift = new DOMMatrixReadOnly(getComputedStyle(sec).transform).m42; // the section may still be mid "rise in" (a few px down)
     const r = box.getBoundingClientRect();
     const headH = header ? header.offsetHeight : 80;
     const room = innerHeight - headH;
-    const top = r.top - lift + scrollY - headH - Math.max(0, (room - r.height) / 2);
-    scrollTo({ top: Math.max(0, Math.round(top)), behavior: reduceMotion ? 'auto' : 'smooth' });
+    return Math.max(0, Math.round(r.top - lift + scrollY - headH - Math.max(0, (room - r.height) / 2)));
+  };
+  // Going to the Agenda scrolls so its content (title, cities, events) is centred
+  const centerAgenda = () => {
+    const sec = $('#agenda');
+    if (sec) scrollTo({ top: restY(sec), behavior: reduceMotion ? 'auto' : 'smooth' });
   };
   $$('a[href="#agenda"]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); centerAgenda(); }));
   // Hero "Texas" / "New York" buttons jump to the matching stop
@@ -92,10 +95,44 @@
     if (!about || !sky || reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     const STUB = 0.012;        // the line starts as a short stub at the left
     const WHEEL_PX = 430;      // wheel distance that draws the whole skyline
-    const SPEED = 1.3;         // fastest the line may be drawn (share of the skyline per second), so a hard flick still shows it growing
+    const SPEED = 0.55;        // fastest the line may be drawn (share of the skyline per second): slow enough for the text to read as typing
     let armed = true, holding = false, ready = false, lastInput = 0, lastY = scrollY, mouseDown = false;
     let draw = STUB, want = STUB, raf = 0, lastT = 0, doneTimer = 0;
-    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); about.style.setProperty('--draw', draw.toFixed(4)); }; // the text and the skyline share it
+
+    /* The text types itself in step with the line. The letters not yet typed are painted transparent (CSS Custom Highlight),
+       so the page's text is never split up and nothing moves. Browsers without that feature simply show all the text. */
+    const copy = $('.about-copy-tour', about);
+    let type = () => {};
+    if (copy && window.Highlight && CSS.highlights) {
+      const nodes = [], walker = document.createTreeWalker(copy, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) if (walker.currentNode.data.trim()) nodes.push(walker.currentNode);
+      const total = nodes.reduce((n, node) => n + node.length, 0);
+      const caret = document.createElement('span');
+      caret.className = 'type-caret'; caret.setAttribute('aria-hidden', 'true'); copy.append(caret);
+      const range = (node, from, to) => { const r = document.createRange(); r.setStart(node, from); r.setEnd(node, to); return r; };
+      type = () => {
+        const typed = Math.round(total * Math.max(0, draw - STUB) / (1 - STUB));
+        const hidden = [];
+        let left = typed, last = null;
+        nodes.forEach((node) => {
+          const n = Math.min(node.length, left); left -= n;
+          if (n < node.length) hidden.push(range(node, n, node.length));
+          const shown = node.data.slice(0, n).trimEnd().length;
+          if (shown) last = { node, at: shown - 1 };
+        });
+        CSS.highlights.set('untyped', new Highlight(...hidden));
+        caret.hidden = typed >= total;
+        if (caret.hidden) return;
+        // the cursor sits after the last typed letter (or before the first one)
+        const r = (last ? range(last.node, last.at, last.at + 1) : range(nodes[0], 0, 1)).getBoundingClientRect();
+        const box = copy.getBoundingClientRect();
+        caret.style.transform = `translate(${(last ? r.right : r.left) - box.left}px, ${r.top - box.top}px)`;
+        caret.style.height = r.height + 'px';
+      };
+      addEventListener('resize', () => type());
+      if (document.fonts) document.fonts.ready.then(() => type());
+    }
+    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); about.style.setProperty('--draw', draw.toFixed(4)); type(); };
     const targetY = () => {
       const lift = new DOMMatrixReadOnly(getComputedStyle(about).transform).m42;
       const b = sky.getBoundingClientRect();
@@ -108,7 +145,7 @@
       if (!holding || !ready) return;
       const dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
       if (draw < want) setDraw(Math.min(want, draw + SPEED * dt));
-      if (draw >= 1) { doneTimer = setTimeout(release, 250); return; }   // drawn: carry on scrolling
+      if (draw >= 1) { doneTimer = setTimeout(release, 700); return; }   // drawn: a short stop to read, then carry on scrolling
       raf = requestAnimationFrame(loop);
     };
     const feed = (amount) => {                // scrolling while stopped draws the line instead of moving the page
@@ -175,6 +212,57 @@
     }, { passive: true });
     // arriving part-way down the page (reload, link): nothing to draw before the picture
     if (scrollY > targetY() + 120) { armed = false; setDraw(1); } else setDraw(STUB);
+  })();
+
+  /* ---------- A short stop on the Agenda and Portfolio screens ----------
+     Scrolling down with a mouse or trackpad, the page rests on each of these screens for a moment before going on.
+     Scrolling up, menu links and touch screens are not held. ("About the tour" has its own, longer stop above.) */
+  (() => {
+    if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const screens = [$('#agenda'), $('#portfolio')].filter(Boolean);
+    const MIN = 600, MAX = 1100;   // the stop lasts at least MIN ms; a scroll that never pauses is let go after MAX ms
+    let stop = null, lastWheel = 0, lastY = scrollY, skipUntil = 0;
+    const blocked = () => document.documentElement.classList.contains('intro-on') || !!document.querySelector('dialog[open]');
+    const begin = (y, behavior) => {
+      const now = performance.now();
+      stop = { y, start: now, last: now };
+      scrollTo({ top: y, behavior });
+    };
+    const over = () => {
+      const now = performance.now(), age = now - stop.start;
+      return age >= MAX || (age >= MIN && now - stop.last > 180); // 180ms without scrolling: the flick has ended
+    };
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey || blocked() || performance.now() < skipUntil) return;
+      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
+      lastWheel = performance.now();
+      if (e.defaultPrevented) return;                  // "About the tour" is holding the page
+      if (stop) {
+        if (dy < -6) { stop = null; return; }
+        const done = over(); stop.last = lastWheel;
+        if (!done) { e.preventDefault(); return; }
+        stop = null;
+      }
+      if (dy <= 0) return;
+      const t = screens.map(restY).find((s) => scrollY < s - 8 && scrollY + dy >= s - 40);
+      if (t !== undefined) { e.preventDefault(); begin(t, 'smooth'); }
+    }, { passive: false });
+    addEventListener('click', (e) => { // a link or button moves the page freely
+      stop = null; lastWheel = 0;
+      if (e.target.closest && e.target.closest('a[href^="#"], [data-goto-stop]')) skipUntil = performance.now() + 1200; // nor may leftover trackpad momentum stop it on the way
+    }, true);
+    addEventListener('scroll', () => {
+      const y = scrollY, prev = lastY; lastY = y;
+      if (blocked()) return;
+      if (stop) {
+        if (over()) stop = null;
+        else if (y > stop.y + 3) scrollTo({ top: stop.y, behavior: 'instant' }); // momentum carried it too far
+        return;
+      }
+      if (y <= prev || performance.now() - lastWheel > 800) return;
+      const t = screens.map(restY).find((s) => prev < s - 8 && y >= s - 8);
+      if (t !== undefined) begin(t, 'instant');
+    }, { passive: true });
   })();
 
   /* ---------- "Add to calendar": first pick a destination, then Google / Outlook ---------- */
@@ -259,6 +347,7 @@
         so.unobserve(en.target);
         const el = en.target, end = +el.dataset.count, dur = 1400, t0 = performance.now();
         const tick = (t) => {
+          if (el.dataset.done) return; // a menu link was used: the final number is already shown
           const p = Math.min((t - t0) / dur, 1);
           fmt(el, end * (1 - Math.pow(1 - p, 3)));
           if (p < 1) requestAnimationFrame(tick);
@@ -268,6 +357,14 @@
     }, { threshold: .6 });
     statEls.forEach((el) => so.observe(el));
   }
+
+  /* A menu link (or the Texas / New York button) goes straight to finished screens: no fade-ins, rising cards or
+     counting numbers. The scroll stops and the typing are skipped where each of those is handled. */
+  addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('.primary-nav a:not([href="#hero"]), [data-goto-stop]')) return;
+    revealEls.forEach((el) => el.classList.add('instant', 'in'));
+    statEls.forEach((el) => { el.dataset.done = '1'; fmt(el, +el.dataset.count); });
+  }, true);
 
   /* ---------- Interactive hero background ---------- */
   // Pointer (or touch) position eases toward the target each frame, driving the
@@ -340,9 +437,9 @@
   }
 
   /* ---------- Agenda: outlined landmark per city ---------- */
-  // Dallas = longhorn, Austin = sheriff star, New York = Statue of Liberty. Each outline is drawn here from the
-  // matching resting frame of the hero animation (frames 36, 72 and 0), so no extra image files are needed.
-  // Browsers without ImageDecoder simply don't show the outlines.
+  // Dallas = longhorn, Austin = sheriff star, Houston = cowboy hat, New York = Statue of Liberty. Longhorn, star and
+  // statue are traced from the resting frames of the hero animation (36, 72 and 0); the hat is drawn below. No extra
+  // image files are needed. Browsers without ImageDecoder simply don't show the outlines.
   if ($('.agenda-art') && 'ImageDecoder' in window && 'OffscreenCanvas' in window) {
     (async () => {
       try {
@@ -360,10 +457,25 @@
           }
           return out;
         };
-        for (const [key, idx] of [['dallas', 36], ['austin', 72], ['houston', 72], ['new-york', 0]]) {
-          const { image } = await dec.decode({ frameIndex: idx });
+        // Cowboy hat with a chin strap, drawn on a 100 × 100 grid. `px` is one final pixel, so the strap stays a hairline.
+        const paintHat = (g, px) => {
+          g.fillStyle = g.strokeStyle = '#000';
+          g.fill(new Path2D('M4 33C6 28 12 29 16 34C19 38 24 40 29 40C30 30 31 16 35 10C39 4 45 10 50 11C55 10 61 4 65 10C69 16 70 30 71 40C76 40 81 38 84 34C88 29 94 28 96 33C96 44 78 54 50 54C22 54 4 44 4 33Z'));
+          g.globalCompositeOperation = 'destination-out'; // the band around the crown is a gap, so it is outlined too
+          g.fill(new Path2D('M30.6 32C40 37 60 37 69.4 32L70.2 38C60 43.5 40 43.5 29.8 38Z'));
+          g.globalCompositeOperation = 'source-over';
+          g.lineWidth = 2 * px; g.lineCap = 'round';
+          g.stroke(new Path2D('M31 51C32 62 40 71 47 75M69 51C68 62 60 71 53 75M48 79C46 85 43 90 39 95M52 79C54 85 57 90 61 95'));
+          g.beginPath(); g.ellipse(50, 77, 4.5, 3.2, 0, 0, Math.PI * 2); g.fill();
+        };
+        for (const [key, idx] of [['dallas', 36], ['austin', 72], ['houston', null], ['new-york', 0]]) {
+          const image = idx === null ? null : (await dec.decode({ frameIndex: idx })).image;
           const c = new OffscreenCanvas(S, S), cx = c.getContext('2d', { willReadFrequently: true });
-          cx.drawImage(image, 0, 0, S, S);
+          const paint = (scale) => {
+            if (image) { cx.drawImage(image, 0, 0, S, S); return; }
+            cx.save(); cx.scale(S / 100, S / 100); paintHat(cx, 100 / (S * scale)); cx.restore();
+          };
+          paint(1);
           // Make the three icons look about the same size: measure the shape's bounding box, then scale it so the
           // square root of that box's area is the same for every city, and centre it. (The longhorn is wide and low,
           // the statue tall and narrow, the star big and round, so equal height or width would look uneven.)
@@ -374,7 +486,7 @@
           const k = Math.min(.56 * S / Math.sqrt(bw * bh), .94 * S / Math.max(bw, bh));
           cx.clearRect(0, 0, S, S);
           cx.setTransform(k, 0, 0, k, S / 2 - k * (x0 + bw / 2), S / 2 - k * (y0 + bh / 2));
-          cx.drawImage(image, 0, 0, S, S); image.close();
+          paint(k); if (image) image.close();
           cx.setTransform(1, 0, 0, 1, 0, 0);
           d = cx.getImageData(0, 0, S, S).data;
           const shape = new Uint8Array(S * S);
