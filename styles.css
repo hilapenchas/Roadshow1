@@ -674,7 +674,7 @@ html { scroll-padding-top: 0; }
 @media (max-width: 960px) {
   .hero-copy { text-align: center; }
   .hero-copy p { margin-inline: auto; }
-  .hero-actions { justify-content: center; }
+  .hero-copy .hero-actions { justify-content: center; margin-inline: auto; }
   .hero-meta { justify-content: center; }
 }
 @media (max-width: 960px) {

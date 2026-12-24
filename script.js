@@ -141,7 +141,7 @@
     };
     const check = () => {
       const top = about.getBoundingClientRect().top;
-      if (top < innerHeight * 0.45) play();
+      if (top < innerHeight * 0.8) play(); // start early, so the text is already appearing as the screen arrives
       else if (top >= innerHeight && draw > STUB) { halt(); setDraw(STUB); } // back at the top: play again next time
     };
     addEventListener('scroll', check, { passive: true });
@@ -167,6 +167,33 @@
       if (link && link.getAttribute('href') !== '#hero') sky.classList.add('instant', 'drawn');
     }, true);
     check();
+  })();
+
+  /* ---------- First screen to "About the tour" ----------
+     One scroll down on the first screen glides to "About the tour", centred in the window.
+     Everything after that scrolls freely. Touch screens, menu links and "reduce motion" are not affected. */
+  (() => {
+    const about = $('.about-tour');
+    if (!about || reduceMotion) return;
+    // the scroll position at which the About screen exactly fills the window (ignoring its "rise in" offset)
+    const target = () => Math.round(about.getBoundingClientRect().top + scrollY - new DOMMatrixReadOnly(getComputedStyle(about).transform).m42);
+    let gliding = false, started = 0, last = 0;
+    addEventListener('wheel', (e) => {
+      if (e.ctrlKey) return; // pinch zoom
+      const now = performance.now();
+      if (gliding) {
+        // the rest of the same flick is ignored, so it does not carry past the card
+        if (now - started < 600 || (now - last < 150 && now - started < 1400)) { e.preventDefault(); last = now; return; }
+        gliding = false;
+      }
+      const to = target();
+      const busy = document.documentElement.classList.contains('intro-on') || document.body.style.overflow === 'hidden' || document.querySelector('dialog[open]');
+      // only from the first screen, and only when that screen fits in the window (otherwise its lower part would be skipped)
+      if (busy || e.deltaY <= 0 || scrollY >= to - 40 || to > innerHeight + 40) return;
+      e.preventDefault();
+      gliding = true; started = last = now;
+      scrollTo({ top: to, behavior: 'smooth' });
+    }, { passive: false });
   })();
 
   /* ---------- "Add to calendar": first pick a destination, then Google / Outlook ---------- */
