@@ -49,8 +49,7 @@
       if (on && focus) t.focus();
     });
     panels.forEach((p) => { p.hidden = p.id !== `panel-${stop}`; });
-    const ag = $('#agenda'); if (ag) ag.dataset.stop = stop; // the outlined landmark behind the events follows the city
-  };
+    const ag = $('#agenda'); if (ag) ag.dataset.stop = stop;  };
   { const ag = $('#agenda'); if (ag) ag.dataset.stop = 'dallas'; }
   tabs.forEach((t, i) => {
     t.addEventListener('click', () => selectStop(t.dataset.stop));
@@ -84,19 +83,14 @@
     centerAgenda();
   }));
 
-  /* ---------- "About the tour": the text types itself and the skyline draws with it ----------
+  /* ---------- "About the tour": the text types itself ----------
      It plays on its own as soon as the screen is in view, and starts over after a return to the top of the page.
      Menu links show it already finished; so does "reduce motion". */
-  // Where this screen comes to rest: the bottom edge of the skyline on the bottom edge of the window
-  const aboutY = () => {
-    const about = $('.about-tour'), lift = new DOMMatrixReadOnly(getComputedStyle(about).transform).m42;
-    return Math.round($('.tour-skyline', about).getBoundingClientRect().bottom + scrollY - lift - innerHeight);
-  };
   (() => {
     const about = $('.about-tour');
     if (!about || reduceMotion) return;
-    const STUB = 0.012;        // the line starts as a short stub at the left
-    const DURATION = 3200;     // milliseconds to type all the text and draw the whole line
+    const STUB = 0.012;        // nothing is typed up to here
+    const DURATION = 3200;     // milliseconds to type all the text
     let draw = STUB, raf = 0;
 
     /* The letters not yet typed are painted transparent (CSS Custom Highlight), so the page's text is never split up
@@ -133,7 +127,7 @@
       if (document.fonts) document.fonts.ready.then(() => type());
     }
 
-    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); about.style.setProperty('--draw', draw.toFixed(4)); type(); };
+    const setDraw = (v) => { draw = Math.min(1, Math.max(STUB, v)); type(); };
     const halt = () => { cancelAnimationFrame(raf); raf = 0; };
     const play = () => {
       if (raf || draw >= 1) return;
@@ -158,54 +152,21 @@
     setDraw(STUB);
   })();
 
-  /* ---------- A short stop on the About the tour, Agenda and Portfolio screens ----------
-     Scrolling down with a mouse or trackpad, the page rests on each of these screens for a moment before going on.
-     Scrolling up, menu links and touch screens are not held. */
+  /* ---------- Agenda: the skyline draws itself when the screen comes into view ---------- */
   (() => {
-    if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const screens = [aboutY, () => restY($('#agenda')), () => restY($('#portfolio'))]; // where each one comes to rest
-    const MIN = 600, MAX = 1100;   // the stop lasts at least MIN ms; a scroll that never pauses is let go after MAX ms
-    let stop = null, lastWheel = 0, lastY = scrollY, skipUntil = 0;
-    const blocked = () => document.documentElement.classList.contains('intro-on') || !!document.querySelector('dialog[open]');
-    const begin = (y, behavior) => {
-      const now = performance.now();
-      stop = { y, start: now, last: now };
-      scrollTo({ top: y, behavior });
+    const sec = $('#agenda'), sky = $('.tour-skyline', sec || document);
+    if (!sec || !sky) return;
+    const check = () => {
+      const top = sec.getBoundingClientRect().top;
+      if (top < innerHeight * 0.45) sky.classList.add('drawn');
+      else if (top >= innerHeight) sky.classList.remove('drawn', 'instant'); // back at the top: draw again next time
     };
-    const over = () => {
-      const now = performance.now(), age = now - stop.start;
-      return age >= MAX || (age >= MIN && now - stop.last > 180); // 180ms without scrolling: the flick has ended
-    };
-    addEventListener('wheel', (e) => {
-      if (e.ctrlKey || blocked() || performance.now() < skipUntil) return;
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-      lastWheel = performance.now();
-      if (stop) {
-        if (dy < -6) { stop = null; return; }
-        const done = over(); stop.last = lastWheel;
-        if (!done) { e.preventDefault(); return; }
-        stop = null;
-      }
-      if (dy <= 0) return;
-      const t = screens.map((at) => at()).find((s) => scrollY < s - 8 && scrollY + dy >= s - 40);
-      if (t !== undefined) { e.preventDefault(); begin(t, 'smooth'); }
-    }, { passive: false });
-    addEventListener('click', (e) => { // a link or button moves the page freely
-      stop = null; lastWheel = 0;
-      if (e.target.closest && e.target.closest('a[href^="#"], [data-goto-stop]')) skipUntil = performance.now() + 1200; // nor may leftover trackpad momentum stop it on the way
+    addEventListener('scroll', check, { passive: true });
+    addEventListener('click', (e) => { // a menu link or button: show it finished
+      const link = e.target.closest && e.target.closest('a[href^="#"], [data-goto-stop]');
+      if (link && link.getAttribute('href') !== '#hero') sky.classList.add('instant', 'drawn');
     }, true);
-    addEventListener('scroll', () => {
-      const y = scrollY, prev = lastY; lastY = y;
-      if (blocked()) return;
-      if (stop) {
-        if (over()) stop = null;
-        else if (y > stop.y + 3) scrollTo({ top: stop.y, behavior: 'instant' }); // momentum carried it too far
-        return;
-      }
-      if (y <= prev || performance.now() - lastWheel > 800) return;
-      const t = screens.map((at) => at()).find((s) => prev < s - 8 && y >= s - 8);
-      if (t !== undefined) begin(t, 'instant');
-    }, { passive: true });
+    check();
   })();
 
   /* ---------- "Add to calendar": first pick a destination, then Google / Outlook ---------- */
@@ -377,74 +338,6 @@
     addEventListener('resize', syncStatue);
     addEventListener('load', syncStatue);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncStatue);
-  }
-
-  /* ---------- Agenda: outlined landmark per city ---------- */
-  // Dallas = longhorn, Austin = sheriff star, Houston = cowboy hat, New York = Statue of Liberty. Longhorn, star and
-  // statue are traced from the resting frames of the hero animation (36, 72 and 0); the hat is drawn below. No extra
-  // image files are needed. Browsers without ImageDecoder simply don't show the outlines.
-  if ($('.agenda-art') && 'ImageDecoder' in window && 'OffscreenCanvas' in window) {
-    (async () => {
-      try {
-        const buf = await (await fetch('assets/landmarks-morph-order.webp')).arrayBuffer();
-        const dec = new ImageDecoder({ data: buf, type: 'image/webp' });
-        await dec.tracks.ready;
-        const S = 640, R = 1; // R = outline thickness in pixels (1 = hairline)
-        const erode = (src, r) => { // shrink the shape by r pixels (square window, two passes)
-          const h = new Uint8Array(S * S), out = new Uint8Array(S * S);
-          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-            let m = 1; for (let k = -r; k <= r; k++) { const xx = x + k; if (xx < 0 || xx >= S || !src[y * S + xx]) { m = 0; break; } } h[y * S + x] = m;
-          }
-          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
-            let m = 1; for (let k = -r; k <= r; k++) { const yy = y + k; if (yy < 0 || yy >= S || !h[yy * S + x]) { m = 0; break; } } out[y * S + x] = m;
-          }
-          return out;
-        };
-        // Cowboy hat with a chin strap, drawn on a 100 × 100 grid. `px` is one final pixel, so the strap stays a hairline.
-        const paintHat = (g, px) => {
-          g.fillStyle = g.strokeStyle = '#000';
-          g.fill(new Path2D('M4 33C6 28 12 29 16 34C19 38 24 40 29 40C30 30 31 16 35 10C39 4 45 10 50 11C55 10 61 4 65 10C69 16 70 30 71 40C76 40 81 38 84 34C88 29 94 28 96 33C96 44 78 54 50 54C22 54 4 44 4 33Z'));
-          g.globalCompositeOperation = 'destination-out'; // the band around the crown is a gap, so it is outlined too
-          g.fill(new Path2D('M30.6 32C40 37 60 37 69.4 32L70.2 38C60 43.5 40 43.5 29.8 38Z'));
-          g.globalCompositeOperation = 'source-over';
-          g.lineWidth = 2 * px; g.lineCap = 'round';
-          g.stroke(new Path2D('M31 51C32 62 40 71 47 75M69 51C68 62 60 71 53 75M48 79C46 85 43 90 39 95M52 79C54 85 57 90 61 95'));
-          g.beginPath(); g.ellipse(50, 77, 4.5, 3.2, 0, 0, Math.PI * 2); g.fill();
-        };
-        for (const [key, idx] of [['dallas', 36], ['austin', 72], ['houston', null], ['new-york', 0]]) {
-          const image = idx === null ? null : (await dec.decode({ frameIndex: idx })).image;
-          const c = new OffscreenCanvas(S, S), cx = c.getContext('2d', { willReadFrequently: true });
-          const paint = (scale) => {
-            if (image) { cx.drawImage(image, 0, 0, S, S); return; }
-            cx.save(); cx.scale(S / 100, S / 100); paintHat(cx, 100 / (S * scale)); cx.restore();
-          };
-          paint(1);
-          // Make the three icons look about the same size: measure the shape's bounding box, then scale it so the
-          // square root of that box's area is the same for every city, and centre it. (The longhorn is wide and low,
-          // the statue tall and narrow, the star big and round, so equal height or width would look uneven.)
-          let d = cx.getImageData(0, 0, S, S).data;
-          let x0 = S, y0 = S, x1 = -1, y1 = -1;
-          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) if (d[(y * S + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-          const bw = x1 - x0 + 1, bh = y1 - y0 + 1;
-          const k = Math.min(.56 * S / Math.sqrt(bw * bh), .94 * S / Math.max(bw, bh));
-          cx.clearRect(0, 0, S, S);
-          cx.setTransform(k, 0, 0, k, S / 2 - k * (x0 + bw / 2), S / 2 - k * (y0 + bh / 2));
-          paint(k); if (image) image.close();
-          cx.setTransform(1, 0, 0, 1, 0, 0);
-          d = cx.getImageData(0, 0, S, S).data;
-          const shape = new Uint8Array(S * S);
-          for (let i = 0; i < S * S; i++) shape[i] = d[i * 4 + 3] > 128 ? 1 : 0;
-          const inner = erode(shape, R);
-          const o = new ImageData(S, S);
-          for (let i = 0; i < S * S; i++) if (shape[i] && !inner[i]) o.data[i * 4 + 3] = 255; // keep only the outline
-          const c2 = new OffscreenCanvas(S, S); c2.getContext('2d').putImageData(o, 0, 0);
-          const url = URL.createObjectURL(await c2.convertToBlob({ type: 'image/png' }));
-          const el = $(`.agenda-art [data-art="${key}"]`);
-          if (el) { el.style.setProperty('--art', `url(${url})`); el.classList.add('ready'); }
-          await new Promise((r) => setTimeout(r, 0)); // let the page breathe between shapes
-        }
-      } catch (e) { /* no outlines, the agenda still works */ }
-    })();
   }
 
   /* ---------- Page background colour follows the section in view ---------- */
