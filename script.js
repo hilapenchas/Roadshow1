@@ -340,6 +340,18 @@
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); }).observe(hero);
   }
 
+  /* ---------- Hero title: split the top line into letters so it can stretch to the width of "Cyber Tour" ---------- */
+  const titleTop = $('.h1-top');
+  if (titleTop) {
+    const letters = Array.from(titleTop.textContent, (ch) => {
+      const el = document.createElement('i');
+      if (ch === ' ') el.className = 'gap'; else el.textContent = ch;
+      return el;
+    });
+    titleTop.replaceChildren(...letters);
+    titleTop.classList.add('is-spread');
+  }
+
   /* ---------- Page background colour follows the section in view ---------- */
   // The colour is blended continuously from scroll position: each screen has a tint at its
   // centre and the page fades smoothly between neighbours, so there are no sudden jumps.

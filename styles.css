@@ -844,3 +844,14 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 
 /* Portfolio sits on a darker pink, so its small grey texts are darkened to stay readable */
 .portfolio .eyebrow, .portfolio .sub { color: #1f1f1f; }
+
+/* Hero title: a huge "Cyber Tour", with the small top line spread to exactly the same width (script.js splits its letters) */
+.hero h1.h1-split { width: fit-content; max-width: 100%; font-size: clamp(3rem, calc(8.4 * var(--vw)), 10rem); font-weight: 500; line-height: 1; }
+.h1-top, .h1-big { display: block; white-space: nowrap; }
+.h1-top { width: 0; min-width: 100%; padding-inline: .16em; margin-bottom: .25em; font-size: .25em; letter-spacing: 0; }
+.h1-top.is-spread { display: flex; justify-content: space-between; }
+.h1-top i { font-style: normal; }
+.h1-top i.gap { min-width: .28em; }
+.h1-big { letter-spacing: -.055em; padding-right: .055em; }
+.hero h1 .h1-big .h1-mark { padding: 0; margin: 0; } /* no extra room after "Tour", so both lines end together */
+@media (max-width: 960px) { .hero h1.h1-split { margin-inline: auto; font-size: min(17.5vw, 9vh, 6rem); } }
