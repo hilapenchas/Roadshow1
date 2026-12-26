@@ -340,45 +340,6 @@
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); }).observe(hero);
   }
 
-  /* ---------- Hero animation: sized, centred and placed from the text block ---------- */
-  // The figure is centred on the middle of the heading + paragraph + buttons, about 1.45x as tall as that block,
-  // and sits in the free space between the end of the text and the right margin. It is capped so it never
-  // touches the header, the logo row or the text. (Its artwork fills the middle 88% of a square canvas.)
-  const heroCopy = $('.hero-copy');
-  const syncStatue = () => {
-    if (!hero || !heroCopy) return;
-    const h = hero.getBoundingClientRect(), c = heroCopy.getBoundingClientRect();
-    let textRight = c.left;
-    heroCopy.querySelectorAll('h1, p, .hero-actions').forEach((el) => {
-      const r = document.createRange(); r.selectNodeContents(el);
-      textRight = Math.max(textRight, r.getBoundingClientRect().right);
-    });
-    const padR = parseFloat(getComputedStyle(hero).paddingRight) || 0;
-    const freeL = textRight - h.left + 16;
-    const freeR = h.width - Math.min(padR, 24); // may reach into the right margin
-    const cy = c.top - h.top + c.height / 2;
-    const header = $('.site-header');
-    const logos = $('.trust');
-    const topLimit = (header ? header.offsetHeight : 80) + 8;
-    const bottomLimit = logos ? logos.getBoundingClientRect().top - h.top - 12 : h.height - 48; /* no logo stripe any more: keep clear of the bottom edge */
-    const byText = c.height * 1.8;
-    const byWidth = freeR - freeL;
-    const byHeight = 2 * Math.min(cy - topLimit, bottomLimit - cy);
-    const SCALE = 0.78;                                           // overall size of the animation (1 = the original size)
-    const F = Math.max(70, Math.min(byText, byWidth, byHeight) * SCALE); // visible figure box (square)
-    const S = F / .88;                                            // canvas
-    hero.style.setProperty('--st-s', S.toFixed(1) + 'px');
-    hero.style.setProperty('--st-x', ((freeL + freeR) / 2 - S / 2).toFixed(1) + 'px');
-    hero.style.setProperty('--st-y', (cy - S / 2).toFixed(1) + 'px');
-  };
-  if (hero && heroCopy) {
-    syncStatue();
-    if ('ResizeObserver' in window) { const ro = new ResizeObserver(syncStatue); ro.observe(hero); ro.observe(heroCopy); }
-    addEventListener('resize', syncStatue);
-    addEventListener('load', syncStatue);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncStatue);
-  }
-
   /* ---------- Page background colour follows the section in view ---------- */
   // The colour is blended continuously from scroll position: each screen has a tint at its
   // centre and the page fades smoothly between neighbours, so there are no sudden jumps.
@@ -387,7 +348,7 @@
     ['.hero', '#f9a29f'],
     ['.about-tour', '#f8d2cf'],
     ['#agenda', '#f9dcd9'],
-    ['#portfolio', '#f3b9b5'],
+    ['#portfolio', '#e9958f'],
     ['.team', '#f8d4d1'],
     ['.last-screen', '#fae1de'],
   ].map(([sel, c]) => ({ el: $(sel), rgb: hex(c) })).filter((s) => s.el);

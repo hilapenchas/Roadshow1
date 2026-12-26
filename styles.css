@@ -426,33 +426,28 @@ img[src$="logo-gin.png"] { filter: brightness(0); }
 .hero { min-height: max(100vh, 560px); min-height: max(100svh, 560px); justify-content: flex-start; padding-top: calc(var(--hh) + .5rem); padding-bottom: clamp(20px, 5vh, 80px); }
 .hero-copy { margin-block: auto; } /* centres the text vertically between the header and the logo row */
 
-/* Hero landmark: an animated WebP (the Statue of Liberty morphing into other landmarks). It plays by itself.
-   script.js draws it on a canvas so every shape stands on one baseline, and measures the text block (see below). */
-.hero-statue {
-  display: block; position: absolute; z-index: 0; pointer-events: none; /* above the bottom fade, below the text and logos; no entrance fade: it is on screen from the start */
-}
-/* The roadshow orbit: an animated WebP (960x640) that plays by itself. It fills the box and keeps its proportions. */
-.hero-statue img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-@keyframes statue-in { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+/* The first screen is two equal parts under the header: one for the text, one for the animation
+   (an animated WebP that plays by itself). Narrower windows: stacked, text on top. */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(min-content, 1fr) minmax(0, 1fr); }
+.hero-copy { grid-area: 1 / 1; align-self: center; margin: 0; max-width: none; }
+.hero-statue { grid-area: 2 / 1; position: relative; z-index: 0; min-height: 0; pointer-events: none; }
+.hero-statue img { position: absolute; left: 4%; top: 4%; width: 92%; height: 92%; object-fit: contain; object-position: center; }
 
-/* Wide windows: the animation sits to the right of the text, sized, centred and placed from the text block.
-   script.js measures it and sets --st-s / --st-x / --st-y (the artwork fills the middle 88% of a square canvas). */
+/* Wide windows: side by side, text on the left */
 @media (min-width: 961px) {
-  .hero-statue { width: var(--st-s, 520px); height: var(--st-s, 520px); left: var(--st-x, 60%); top: var(--st-y, 15%); }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); padding-inline: 0; }
+  .hero-copy { padding-inline: clamp(20px, 4.7vw, 67px) 16px; }
+  .hero-statue { grid-area: 1 / 2; }
+  .hero-statue img { left: 10%; top: 10%; width: 80%; height: 80%; }
+  .hero h1 { font-size: clamp(2.1rem, calc(4.7 * var(--vw)), 5.8rem); } /* so the title fits its half */
 }
-
-/* Narrower windows: there is no room beside the text any more, so the animation moves down and sits
-   centred under the Texas / New York buttons, above the logo row. */
+/* Stacked: the text is sized from the window height too, so it fits in its half */
 @media (max-width: 960px) {
-  .hero-copy { order: 1; margin-block: auto 0; max-width: none; }
-  .hero-statue {
-    order: 2; position: relative; flex: none;
-    width: 100%; height: clamp(220px, 37vh, 520px); /* larger than the original */
-    margin: clamp(10px, 2.5vh, 28px) 0 clamp(10px, 2.5vh, 24px);
-    display: flex; justify-content: center; align-items: flex-end;
-  }
-  .hero-statue img { width: auto; height: 100%; aspect-ratio: 1; max-width: 100%; }
-  .trust { order: 3; margin-top: auto; }
+  .hero h1 { font-size: clamp(2rem, min(9.4vw, 6vh), 3.2rem); line-height: 1.06; }
+  .hero .hero-copy p { font-size: clamp(.95rem, 2.1vh, 1.2rem); line-height: 1.45; margin-top: clamp(8px, 1.6vh, 18px); }
+  .hero .hero-actions { margin-top: clamp(12px, 1.8vh, 22px); }
+  .hero .hero-actions .pill { padding-block: .65em; }
+  .hero .hero-meta { margin-top: clamp(12px, 2vh, 24px); }
 }
 @media (prefers-reduced-motion: reduce) { .hero-statue { animation: none; } }
 .hero::after { /* long, eased fade into the exact colour of the page behind the next section, so there is no visible edge */
@@ -659,8 +654,6 @@ html { scroll-padding-top: 0; }
 .cal-link:hover { border-bottom-color: transparent; }
 @media (max-height: 700px) and (min-aspect-ratio: 1/1) { .hero-meta { margin-top: 8px; gap: .4rem 1.2rem; } }
 
-/* phones: the countdown row needs room, so the animation under the buttons is a little shorter */
-@media (max-width: 600px) { .hero-statue { height: clamp(210px, 29vh, 460px); } }
 
 /* countdown numbers in Inter; the "Add to calendar" underline sits lower */
 .cal-link { padding-bottom: .5em; }
@@ -848,3 +841,6 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 .about-tour .lead { font-size: clamp(1.7rem, calc(2.7 * var(--vw)), 2.4rem); max-width: 64rem; }
 @media (max-height: 700px) and (min-aspect-ratio: 1/1) { .about-tour .lead { font-size: clamp(1.35rem, calc(1.95 * var(--vw)), 1.8rem); } }
 @media (max-width: 600px) { .about-tour .lead { font-size: 1.45rem; } }
+
+/* Portfolio sits on a darker pink, so its small grey texts are darkened to stay readable */
+.portfolio .eyebrow, .portfolio .sub { color: #1f1f1f; }
