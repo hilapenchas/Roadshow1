@@ -838,10 +838,7 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 /* Hero title: a huge "Cyber Tour", with the small top line spread to exactly the same width (script.js splits its letters) */
 .hero h1.h1-split { width: fit-content; max-width: 100%; font-size: clamp(3rem, calc(8.4 * var(--vw)), 10rem); font-weight: 500; line-height: 1; }
 .h1-top, .h1-big { display: block; white-space: nowrap; }
-.h1-top { width: 0; min-width: 100%; padding-inline: .16em; margin-bottom: .25em; font-size: .25em; letter-spacing: 0; }
-.h1-top.is-spread { display: flex; justify-content: space-between; }
-.h1-top i { font-style: normal; }
-.h1-top i.gap { min-width: .28em; }
+.h1-top { margin-bottom: .2em; padding-left: .04em; font-size: .4em; }
 .h1-big { letter-spacing: -.055em; padding-right: .055em; }
 .hero h1 .h1-big .h1-mark { padding: 0; margin: 0; } /* no extra room after "Tour", so both lines end together */
 @media (max-width: 960px) { .hero h1.h1-split { font-size: min(17.5vw, 9vh, 6rem); } }
@@ -1130,3 +1127,9 @@ html.theme-green .ev-reg { color: #17715e; }
 }
 /* a little more height for the city cards in taller windows */
 @media (min-width: 761px) and (min-height: 701px) { .stops { height: clamp(356px, 49vh, 480px); } }
+
+/* Normal space between letters everywhere: no stretched or squeezed text */
+*, *::before, *::after { letter-spacing: normal !important; }
+.h1-big { padding-right: 0; }
+.stop-date, .stop-events span, .pc-num { font-family: var(--font-sans); } /* the typewriter font looked spaced out */
+@media (max-width: 600px) { .hero h1.h1-split { font-size: min(16.2vw, 9vh); } } /* "Cyber Tour" keeps its side margin without the squeezed letters */
