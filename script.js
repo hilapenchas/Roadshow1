@@ -12,6 +12,24 @@
   onScroll();
   addEventListener('scroll', onScroll, { passive: true });
 
+  /* ---------- Red / green design switch ---------- */
+  const root = document.documentElement;
+  const isGreen = () => root.classList.contains('theme-green');
+  const themeSwitch = $('.theme-switch');
+  const labelSwitch = () => {
+    const label = `Switch to the ${isGreen() ? 'red' : 'green'} design`;
+    themeSwitch.setAttribute('aria-label', label); themeSwitch.title = label;
+    const meta = $('meta[name="theme-color"]');
+    if (meta) meta.content = isGreen() ? '#9bdcc6' : '#fc9694';
+  };
+  labelSwitch();
+  themeSwitch.addEventListener('click', () => {
+    root.classList.toggle('theme-green');
+    try { localStorage.setItem('theme', isGreen() ? 'green' : 'red'); } catch (e) { /* private window: just not remembered */ }
+    labelSwitch();
+    dispatchEvent(new Event('themechange')); // the globe and the page colour are drawn from here, not from CSS
+  });
+
   /* ---------- Mobile nav ---------- */
   const toggle = $('.nav-toggle');
   const nav = $('#primary-nav');
@@ -38,29 +56,24 @@
   }, { rootMargin: '-45% 0px -50% 0px' });
   Object.values(sections).forEach((s) => s && spy.observe(s));
 
-  /* ---------- Agenda tabs ---------- */
-  const tabs = $$('.tab');
-  const panels = $$('.panel');
-  const selectStop = (stop, focus = false) => {
-    tabs.forEach((t) => {
-      const on = t.dataset.stop === stop;
-      t.setAttribute('aria-selected', String(on));
-      t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
+  /* ---------- Agenda: one card per city; the open card is wider and lists its events ---------- */
+  const stops = $$('.stop');
+  const selectStop = (stop) => {
+    stops.forEach((card) => {
+      const on = card.dataset.stop === stop;
+      card.classList.toggle('is-open', on);
+      $('.stop-name', card).setAttribute('aria-expanded', String(on));
     });
-    panels.forEach((p) => { p.hidden = p.id !== `panel-${stop}`; });
-    const ag = $('#agenda'); if (ag) ag.dataset.stop = stop;  };
-  { const ag = $('#agenda'); if (ag) ag.dataset.stop = 'dallas'; }
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => selectStop(t.dataset.stop));
-    t.addEventListener('keydown', (e) => {
-      const map = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-      if (e.key in map) {
-        e.preventDefault();
-        selectStop(tabs[(i + map[e.key] + tabs.length) % tabs.length].dataset.stop, true);
-      } else if (e.key === 'Home') { e.preventDefault(); selectStop(tabs[0].dataset.stop, true); }
-      else if (e.key === 'End') { e.preventDefault(); selectStop(tabs.at(-1).dataset.stop, true); }
-    });
+    const ag = $('#agenda'); if (ag) ag.dataset.stop = stop;
+  };
+  selectStop('dallas');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  stops.forEach((card) => { // a card opens on hover (mouse), tap or keyboard focus
+    const open = () => selectStop(card.dataset.stop);
+    card.addEventListener('click', open);
+    card.addEventListener('focusin', open);
+    // only a real mouse movement counts: a card scrolling under a resting pointer must not take over from a chosen city
+    if (canHover) card.addEventListener('pointermove', () => { if (!card.classList.contains('is-open')) open(); });
   });
   // Where a screen comes to rest: its content centred in the space below the header
   const restY = (sec) => {
@@ -169,45 +182,6 @@
     check();
   })();
 
-  /* ---------- One scroll, one card ----------
-     With a mouse or trackpad, each scroll up or down glides to the next card. A card taller than the window
-     scrolls normally until its edge is reached. Touch screens and "reduce motion" scroll freely. */
-  (() => {
-    const cards = ['.hero', '.about-tour', '#agenda', '#portfolio', '.last-screen'].map((s) => $(s)).filter(Boolean);
-    if (reduceMotion || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    // where a card starts on the page (ignoring its "rise in" offset)
-    const topOf = (el) => Math.round(el.getBoundingClientRect().top + scrollY - new DOMMatrixReadOnly(getComputedStyle(el).transform).m42);
-    const SLACK = 40; // this close to an edge counts as being on it
-    // the position one scroll leads to, or null to scroll normally
-    const next = (down) => {
-      const tops = cards.map(topOf), y = scrollY, vh = innerHeight;
-      let i = 0;
-      while (i < cards.length - 1 && tops[i + 1] <= y + SLACK) i++;
-      const tall = (j) => cards[j].offsetHeight > vh + SLACK;
-      if (down) return tops[i] + cards[i].offsetHeight > y + vh + SLACK || i === cards.length - 1 ? null : tops[i + 1];
-      if (y > tops[i] + SLACK) return tall(i) ? null : tops[i];
-      if (i === 0) return null;
-      return tall(i - 1) ? tops[i] - vh : tops[i - 1]; // coming back up to a tall card: show its end
-    };
-    let gliding = false, started = 0, last = 0;
-    addEventListener('wheel', (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // pinch zoom, sideways swipe
-      if (document.documentElement.classList.contains('intro-on') || document.body.style.overflow === 'hidden' || document.querySelector('dialog[open]')) return;
-      const now = performance.now();
-      if (gliding) {
-        // the rest of the same flick is ignored, so one scroll never skips two cards
-        if (now - started < 600 || (now - last < 150 && now - started < 1800)) { e.preventDefault(); last = now; return; }
-        gliding = false;
-      }
-      const to = next(e.deltaY > 0);
-      if (to === null) return;
-      e.preventDefault();
-      if (Math.abs(e.deltaY) < 4) return; // a resting finger on a trackpad
-      gliding = true; started = last = now;
-      scrollTo({ top: to, behavior: 'smooth' });
-    }, { passive: false });
-  })();
-
   /* ---------- "Add to calendar": first pick a destination, then Google / Outlook ---------- */
   const calDialog = $('#cal-dialog');
   const addCal = $('#add-cal');
@@ -264,6 +238,130 @@
     drag = null;
   });
   }
+
+  /* ---------- Dotted globe turned to the US ---------- */
+  // Rough outlines as [longitude, latitude]. The land is sampled once as dots on the sphere, then redrawn as the globe sways.
+  (() => {
+    const canvas = $('.globe');
+    const ctx = canvas && canvas.getContext('2d');
+    if (!ctx) return;
+    const pts = (s) => s.split(' ').map((p) => p.split(',').map(Number));
+    const usa = pts('-124.7,48.4 -122.8,49 -95.15,49 -94.6,48.7 -91.5,48.1 -89.6,48 -84.9,46.9 -83.5,45.8 -82.5,45.3 -82.1,43.6 -83.1,42.1 -82.7,41.7 -80.5,42.3 -79,42.9 -79.1,43.3 -76.8,43.6 -75,44.9 -71.5,45 -70.3,45.9 -69.2,47.45 -67.8,47.1 -67.8,45.7 -67,44.8 -69.8,43.8 -70.7,43.1 -70.6,41.9 -70,41.8 -71.4,41.5 -74,40.55 -74.1,39.75 -74.9,38.95 -75.05,38.45 -75.95,37.15 -75.7,37.9 -76.3,39.2 -76.5,38.2 -76,36.6 -75.5,35.2 -77.9,33.9 -80.9,32 -81.4,30.7 -80.6,28.4 -80.05,26.8 -80.4,25.2 -81.1,25.1 -82.7,27.5 -82.6,28.9 -84.3,30.1 -85.4,29.7 -86.5,30.4 -89.6,30.2 -89,29.2 -91.3,29.5 -93.8,29.7 -94.7,29.4 -97.2,27.6 -97.4,26 -99.1,26.4 -101.4,29.8 -103.15,28.98 -104.7,30.2 -106.5,31.78 -111.07,31.33 -114.8,32.5 -117.12,32.53 -118.5,34.03 -120.65,35.15 -122.5,37.5 -123.8,39.8 -124.4,40.4 -124.55,42.85 -123.95,46.2');
+    const lakeMichigan = pts('-87.8,41.65 -86.6,41.75 -86.2,42.4 -86.5,43.7 -85.5,45.3 -84.8,45.8 -86.2,45.95 -87.9,44.9 -87.7,43.8 -87.9,43 -87.7,42');
+    const texas = pts('-106.62,32 -103.06,32 -103.04,36.5 -100,36.5 -100,34.56 -96.9,33.9 -94.04,33.55 -94.04,31.99 -93.8,29.7 -94.7,29.4 -97.2,27.6 -97.4,26 -99.1,26.4 -101.4,29.8 -103.15,28.98 -104.7,30.2 -106.5,31.78');
+    const newYork = pts('-79.76,42 -79.76,42.27 -79,42.9 -79.1,43.3 -76.8,43.6 -75,44.9 -73.35,45 -73.4,43.6 -73.5,42.05 -73.7,41.1 -72,41.1 -73.9,40.55 -74.15,40.65 -73.9,40.99 -74.7,41.36 -75.35,42');
+    const otherLand = [
+      // North and Central America
+      '-168,65.5 -166,68.5 -156,71.3 -141,69.6 -128,70 -108,68 -96,68.5 -87,68 -82,69 -82,66 -87,64.5 -94,61 -94,58.5 -88,56.5 -82,55 -80,51.5 -79,55 -77,58 -78,62 -72,61.5 -65,60 -62,57 -56,53.5 -56,51.5 -60,50 -66,50 -65,47.5 -60,46 -66,43.8 -70,42 -74,40 -76,35.5 -81,31 -80,25.5 -82,27 -84,30 -90,29.5 -94,29.5 -97,27 -97.8,22 -96,19 -92,18.5 -90,21 -87,21.5 -88,16 -83,15 -83.5,11 -80,9 -78,8.5 -81,7.5 -85,10 -87.5,13 -92,14.5 -96,15.7 -105,19.5 -106,23 -110,27 -115,31.5 -110,23 -112,24.5 -115,28 -117,32.5 -121,35 -124,40 -124,47 -128,51 -133,56 -140,60 -152,59 -158,56.5 -165,54.5 -158,58.5 -165,61',
+      // South America, Greenland, Baffin Island, Cuba
+      '-80,8.5 -75,11 -62,10.5 -52,5 -50,0 -35,-5.5 -39,-13 -41,-22 -48,-25 -58,-38 -65,-41 -68,-52 -72,-54 -75,-48 -71,-18 -76,-14 -81,-6 -77,4',
+      '-45,60 -52,65 -54,70 -68,76 -62,82 -35,83.5 -20,81 -19,74 -23,70 -40,65',
+      '-80,73 -68,70 -62,66 -68,62.5 -74,64.5 -78,69 -90,72',
+      '-85,22 -82,23.2 -75,20.3 -77,20 -81,22',
+    ].map(pts);
+
+    const inside = (lon, lat, poly) => poly.reduce((hit, [ax, ay], i) => {
+      const [bx, by] = poly[(i + poly.length - 1) % poly.length];
+      return (ay > lat) !== (by > lat) && lon < (bx - ax) * (lat - ay) / (by - ay) + ax ? !hit : hit;
+    }, false);
+    const rad = Math.PI / 180;
+    const dot = (lon, lat) => [lon * rad, Math.sin(lat * rad), Math.cos(lat * rad)];
+    // each dot keeps its position on the sphere and its group: 0 other land, 1 the US, 2 Texas and New York
+    const groups = [[], [], []];
+    const STEP = 1.05;
+    for (let row = 0, lat = -56; lat < 82; row++, lat += STEP) {
+      const step = STEP / Math.cos(lat * rad);
+      for (let lon = -180 + (row % 2) * step / 2; lon < 180; lon += step) {
+        const tour = inside(lon, lat, texas) || inside(lon, lat, newYork);
+        const us = tour || (inside(lon, lat, usa) && !inside(lon, lat, lakeMichigan));
+        if (!us && (inside(lon, lat, lakeMichigan) || !otherLand.some((p) => inside(lon, lat, p)))) continue;
+        groups[tour ? 2 : us ? 1 : 0].push(dot(lon, lat));
+      }
+    }
+    // other land, the United States, the highlighted places; then the ball from its light centre to its edge
+    const PALETTE = {
+      red: { dots: ['#efd0d0', '#e8949c', '#d9264f'], ball: ['#fffdfd', '#fdf3f3', '#fbe3e3'] },
+      green: { dots: ['#cde8e0', '#6dbcaa', '#11705c'], ball: ['#fdffff', '#f1faf8', '#dff3f2'] },
+    };
+    // name, longitude, latitude, label offset and side (the offsets keep the three Texas names apart)
+    const cities = [['Dallas', -96.8, 32.78, 0, -12, 'center'], ['Austin', -97.74, 30.27, -10, 5, 'right'], ['Houston', -95.37, 29.76, 10, 14, 'left'], ['New York', -74.01, 40.71, 0, 24, 'center']];
+
+    const ZOOM = 1.75; // the map is drawn this much larger than the ball and trimmed to it: a closer look
+    const HOME = -96 * rad, TILT = 35 * rad, sinT = Math.sin(TILT), cosT = Math.cos(TILT); // over the US
+    let w = 0, h = 0, R = 0, cx = 0, cy = 0, lon0 = HOME, raf = 0, t = 0, last = 0;
+    const size = () => {
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      const dpr = Math.min(2, devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      R = w / 2 - 1; cx = w / 2; cy = h / 2; // the whole ball, inside its box
+      draw();
+    };
+    // [x, y, depth] on screen; depth below 0 is the far side
+    const project = (lon, sin, cos) => {
+      const d = lon - lon0, z = sinT * sin + cosT * cos * Math.cos(d), m = R * ZOOM;
+      return [cx + m * cos * Math.sin(d), cy - m * (cosT * sin - sinT * cos * Math.cos(d)), z];
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const ball = ctx.createRadialGradient(cx, cy - R * .25, R * .1, cx, cy, R);
+      const palette = PALETTE[isGreen() ? 'green' : 'red'];
+      ball.addColorStop(0, palette.ball[0]); ball.addColorStop(.75, palette.ball[1]); ball.addColorStop(1, palette.ball[2]);
+      ctx.fillStyle = ball; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.fill();
+      const m = R * ZOOM, r = Math.max(1, m * .0062);
+      ctx.save(); ctx.clip(); // the ball's outline, still the current path
+      groups.forEach((dots, g) => {
+        ctx.fillStyle = palette.dots[g];
+        ctx.beginPath();
+        for (const [lon, sin, cos] of dots) {
+          const [x, y, z] = project(lon, sin, cos);
+          if (z <= .04 || y > h + 4 || x < -4 || x > w + 4) continue;
+          const s = r * (.35 + .65 * z); // smaller towards the edge of the ball
+          ctx.moveTo(x + s, y); ctx.arc(x, y, s, 0, 2 * Math.PI);
+        }
+        ctx.fill();
+      });
+      ctx.restore();
+      ctx.font = '700 13px Inter, system-ui, sans-serif';
+      ctx.lineJoin = 'round';
+      // on a small globe the three Texas cities are too close to name one by one
+      const small = m < 220;
+      // only places on the near side and inside the ball are marked
+      const spot = (lon, lat) => {
+        const [x, y, z] = project(lon * rad, Math.sin(lat * rad), Math.cos(lat * rad));
+        return z > .1 && Math.hypot(x - cx, y - cy) < R - 8 ? [x, y] : null;
+      };
+      const label = (name, x, y, align) => {
+        ctx.textAlign = align; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.fillStyle = '#141414';
+        ctx.strokeText(name, x, y); ctx.fillText(name, x, y);
+      };
+      for (const [name, lon, lat, dx, dy, align] of cities) {
+        const at = spot(lon, lat);
+        if (!at) continue;
+        const [x, y] = at;
+        ctx.fillStyle = '#123a4f'; ctx.strokeStyle = '#fff'; ctx.lineWidth = small ? 1.5 : 2;
+        ctx.beginPath(); ctx.arc(x, y, small ? 3 : 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        if (!small || name === 'New York') label(name, x + dx, y + dy, align);
+      }
+      const texasAt = small && spot(-97, 30);
+      if (texasAt) label('Texas', texasAt[0], texasAt[1] + 22, 'center');
+    };
+
+    new ResizeObserver(size).observe(canvas);
+    addEventListener('themechange', draw);
+    if (document.fonts) document.fonts.ready.then(draw);
+    // a slow sway to each side; it only runs while on screen
+    const frame = (now) => {
+      t += last ? Math.min(100, now - last) : 0; last = now;
+      lon0 = HOME + 7 * rad * Math.sin(t / 3200);
+      draw();
+      raf = requestAnimationFrame(frame);
+    };
+    new IntersectionObserver(([en]) => {
+      if (en.isIntersecting) { if (!raf && !reduceMotion) { last = 0; raf = requestAnimationFrame(frame); } return; }
+      cancelAnimationFrame(raf); raf = 0;
+    }).observe(canvas);
+  })();
 
   /* ---------- Reveal on scroll ---------- */
   const revealEls = $$('.reveal');
@@ -356,14 +454,15 @@
   // The colour is blended continuously from scroll position: each screen has a tint at its
   // centre and the page fades smoothly between neighbours, so there are no sudden jumps.
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const tints = [
-    ['.hero', '#f9a29f'],
-    ['.about-tour', '#f8d2cf'],
-    ['#agenda', '#f9dcd9'],
-    ['#portfolio', '#e9958f'],
-    ['.team', '#f8d4d1'],
-    ['.last-screen', '#fae1de'],
-  ].map(([sel, c]) => ({ el: $(sel), rgb: hex(c) })).filter((s) => s.el);
+  const tints = [ // section, red design, green design
+    ['.hero', '#f9a29f', '#9bdcc6'],
+    ['.about-tour', '#f8d2cf', '#dff3f2'],
+    ['.tour-map', '#ffffff', '#ffffff'],
+    ['#agenda', '#f9dcd9', '#bdeacb'],
+    ['#portfolio', '#f3b9b5', '#a3dfb2'],
+    ['.team', '#f8d4d1', '#e2f4e8'],
+    ['.last-screen', '#fae1de', '#f2faf2'],
+  ].map(([sel, red, green]) => ({ el: $(sel), red: hex(red), green: hex(green) })).filter((s) => s.el);
 
   let centers = [];
   const measure = () => {
@@ -380,7 +479,8 @@
     while (i < centers.length - 2 && y > centers[i + 1]) i++;
     const span = centers[i + 1] - centers[i];
     const t = smooth(Math.min(1, Math.max(0, (y - centers[i]) / (span || 1))));
-    const a = tints[i].rgb, b = tints[i + 1].rgb;
+    const key = isGreen() ? 'green' : 'red';
+    const a = tints[i][key], b = tints[i + 1][key];
     const color = `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * t)).join(',')})`;
     document.body.style.backgroundColor = color;
     document.documentElement.style.setProperty('--page-bg', color); // the hero's bottom fade ends in exactly this colour
@@ -390,6 +490,7 @@
   const remeasure = () => { measure(); paintBg(); };
   addEventListener('scroll', queuePaint, { passive: true });
   addEventListener('resize', remeasure);
+  addEventListener('themechange', paintBg);
   addEventListener('load', remeasure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
   remeasure();

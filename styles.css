@@ -492,12 +492,7 @@ html { scroll-padding-top: 0; }
 .js .tour-skyline { clip-path: inset(0 100% 0 0); }
 .js .tour-skyline.drawn { clip-path: inset(0 0 0 0); transition: clip-path 3s linear; }
 .js .tour-skyline.instant { transition: none; } /* reached from the menu: shown at once */
-/* "About the tour" text types itself (script.js); the cursor marks where it has got to. */
 .about-copy-tour { position: relative; display: flex; flex-direction: column; width: min(100%, 1500px); align-self: center; }
-::highlight(untyped) { color: transparent; }
-.type-caret { position: absolute; top: 0; left: 0; width: 2px; margin-left: 2px; background: var(--ink); pointer-events: none; animation: caret-blink 1s steps(1) infinite; }
-.type-caret[hidden] { display: none; }
-@keyframes caret-blink { 50% { opacity: 0; } }
 .portfolio { padding-top: clamp(50px, 11vh, 130px); padding-bottom: clamp(48px, 7vh, 90px); }
 /* all three city panels share one grid cell, so the Agenda is always as tall as the New York one (the tallest):
    picking Dallas or Austin never makes the page shorter, and nothing below moves */
@@ -663,12 +658,8 @@ html { scroll-padding-top: 0; }
 .cal-link { padding-bottom: .5em; }
 @media (max-height: 700px) and (min-aspect-ratio: 1/1) { .hero-meta { margin-top: 18px; } }
 
-/* ===== Narrow windows: hero text and About Viola numbers centred ===== */
+/* ===== Narrow windows: About Viola numbers centred (the first screen's text stays on the left) ===== */
 @media (max-width: 960px) {
-  .hero-copy { text-align: center; }
-  .hero-copy p { margin-inline: auto; }
-  .hero-copy .hero-actions { justify-content: center; margin-inline: auto; }
-  .hero-meta { justify-content: center; }
 }
 @media (max-width: 960px) {
   /* same switch point as the hero: the numbers drop below the text as one centred row */
@@ -795,8 +786,7 @@ img[src$="logo-gin.png"] { filter: brightness(0); }
 /* Without the drawing, "About the tour" is a full screen of its own, with the text centred below the header. */
 .about-tour { min-height: 100vh; min-height: 100svh; padding-top: var(--hh); padding-bottom: 2rem; }
 
-/* A black line separating one screen from the next */
-.about-tour, .agenda, .portfolio, .last-screen { border-top: 2px solid var(--ink); }
+/* No lines between the screens */
 .about-tour { position: relative; z-index: 1; } /* above the first screen's bottom fade, which would cover the line */
 
 /* With a mouse or trackpad each scroll moves one card (script.js), so every card fills the window. */
@@ -854,4 +844,289 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 .h1-top i.gap { min-width: .28em; }
 .h1-big { letter-spacing: -.055em; padding-right: .055em; }
 .hero h1 .h1-big .h1-mark { padding: 0; margin: 0; } /* no extra room after "Tour", so both lines end together */
-@media (max-width: 960px) { .hero h1.h1-split { margin-inline: auto; font-size: min(17.5vw, 9vh, 6rem); } }
+@media (max-width: 960px) { .hero h1.h1-split { font-size: min(17.5vw, 9vh, 6rem); } }
+
+/* "About the tour" text types itself (script.js); the cursor marks where it has got to. */
+::highlight(untyped) { color: transparent; }
+.type-caret { position: absolute; top: 0; left: 0; width: 2px; margin-left: 2px; background: var(--ink); pointer-events: none; animation: caret-blink 1s steps(1) infinite; }
+.type-caret[hidden] { display: none; }
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* ===== Agenda: one folder-style card per city; the open one grows and lists its events ===== */
+.agenda .container { text-align: center; }
+/* the heading is centred, like on the screens before it */
+.agenda-top { display: flex; flex-direction: column; align-items: center; margin-bottom: clamp(16px, 3.5vh, 40px); }
+.agenda-top .eyebrow { margin-bottom: 0; }
+.agenda-top .agenda-intro { align-self: center; margin: clamp(8px, 1.8vh, 18px) 0 0; max-width: 48rem; text-align: center; font-size: 1rem; line-height: 1.5; color: #6b6b6b; text-wrap: balance; }
+.agenda-words { display: flex; flex-direction: column; align-items: center; }
+/* the meeting link is always in the card's top right corner; narrow windows put it above the heading */
+.agenda-top .meet-link { order: -1; align-self: flex-end; margin: 0 0 14px; font-size: .85rem; }
+@media (min-width: 761px) { /* wide: the heading and note on the left, the link level with them on the right */
+  .agenda-top { flex-direction: row; justify-content: space-between; align-items: flex-start; gap: 24px; text-align: left; }
+  .agenda-words { align-items: flex-start; }
+  .agenda-top .eyebrow, .agenda-top .h-xl { text-align: left; }
+  .agenda-top .agenda-intro { align-self: flex-start; text-align: left; }
+  .agenda-top .meet-link { order: 0; align-self: flex-start; flex: none; margin: 0; font-size: 1rem; }
+}
+.stops { display: flex; gap: clamp(10px, 1.2vw, 18px); height: clamp(356px, 45.5vh, 462px); }
+.stop { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; cursor: pointer; transition: flex-grow .55s var(--ease), translate .3s var(--ease); }
+.stop.is-open { flex-grow: 2.1; cursor: default; }
+.stop:not(.is-open):hover { translate: 0 -4px; }
+.stop-date { align-self: flex-start; margin: 0; padding: .7rem 1.2rem .35rem; background: #fdf1f1; color: #c22f4b; border-radius: 14px 14px 0 0; font: 600 .74rem ui-monospace, Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; }
+.stop-body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(10px, 2vh, 20px) clamp(10px, 1.1vw, 18px); background: #fdf1f1; border-radius: 0 18px 18px 18px; }
+.stop-art { flex: none; width: 100%; height: clamp(58px, 11vh, 96px); object-fit: contain; }
+@media (min-width: 761px) { /* the events come first: closed cards are centred; the open one has a small icon beside the city */
+  .stop:not(.is-open) .stop-body { justify-content: center; }
+  .stop.is-open .stop-body { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; column-gap: 14px; text-align: left; }
+  .stop.is-open .stop-art { width: 60px; height: 50px; }
+  .stop.is-open .stop-name { padding: 0; }
+  .stop.is-open .stop-events { grid-column: 1 / -1; }
+}
+.stop h3 { margin: 0; font-weight: 400; }
+.stop-name { font: inherit; font-size: clamp(1.3rem, calc(2.2 * var(--vw)), 2.1rem); letter-spacing: -.02em; line-height: 1.15; background: none; border: 0; padding: .3em 0 0; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.stop-when { margin: .25rem 0 0; font-size: .95rem; color: #6a6a6a; }
+.stop-more { margin-top: clamp(10px, 2.4vh, 24px); font-size: .9rem; color: #c22f4b; white-space: nowrap; }
+.stop-events { list-style: none; width: 100%; margin: clamp(8px, 1.5vh, 14px) 0 0; padding: 6px; display: grid; gap: 6px; background: #fff; border-radius: 14px; text-align: left; animation: panel-in .5s var(--ease); }
+.stop-events li { display: grid; gap: 2px; padding: clamp(5px, .8vh, 9px) 14px; border: 1px solid #f3dcda; border-radius: 10px; }
+.stop-events span { font: 600 .72rem ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c22f4b; }
+.stop-events strong { font-weight: 600; font-size: clamp(1.02rem, 2.2vh, 1.25rem); line-height: 1.22; }
+.stop-events small { font-size: clamp(.84rem, 1.7vh, .95rem); color: #555; line-height: 1.25; }
+.stop:not(.is-open) .stop-events, .stop.is-open .stop-when, .stop.is-open .stop-more { display: none; }
+.agenda .meet-link { margin-top: clamp(14px, 2.6vh, 28px); }
+@media (max-width: 760px) { /* phone: the cards stack */
+  .agenda-top .agenda-intro { font-size: 1rem; }
+  .stops { flex-direction: column; height: auto; gap: 8px; }
+  .stop, .stop.is-open { flex: none; }
+  .stop-date { padding: .45rem 1rem .2rem; }
+  .stop-body { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; justify-items: start; align-items: center; text-align: left; padding: 8px 12px 10px; border-radius: 0 14px 14px 14px; }
+  .stop-art { grid-row: span 2; width: 64px; height: 52px; }
+  .stop-name { padding: 0; font-size: 1.25rem; }
+  .stop-when, .stop.is-open .stop-when { display: block; margin: 0; font-size: .85rem; }
+  .stop-more { display: none; }
+  .stop-events { grid-column: 1 / -1; }
+}
+
+/* The whole Agenda sits on its own rounded white card, on top of the pink page, like "About the tour" */
+.agenda .container { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1500px; padding: clamp(18px, 4vh, 48px) clamp(14px, 3.4vw, 56px); background: #fff; border-radius: clamp(18px, 2vw, 30px); }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { /* short windows: less space around the heading, so the card still fits */
+  .agenda .container { padding-block: 12px; }
+  .agenda-top { margin-bottom: 10px; }
+  .agenda-top .agenda-intro { max-width: 64rem; margin-top: 6px; }
+  .stops { height: 340px; }
+  .agenda .meet-link { margin-top: 10px; }
+}
+@media (max-width: 760px) { .agenda { padding-top: 24px; padding-bottom: 32px; } } /* phone: no large empty band around the card */
+
+/* "About the tour" sits on the same kind of card, the same width as the Agenda's */
+.about-tour { padding-inline: 0; }
+.about-tour .about-copy-tour { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1080px; min-height: clamp(300px, 46vh, 440px); justify-content: center; align-items: center; padding: clamp(24px, 4.5vh, 48px) clamp(18px, 4vw, 64px); background: #fff; border-radius: clamp(18px, 2vw, 30px); }
+.about-tour .about-copy-tour .eyebrow, .about-tour .about-copy-tour .lead, .about-tour .about-copy-tour .lead strong { color: var(--ink); }
+.about-tour .type-caret { background: var(--ink); }
+/* the white card starts right where the first screen ends */
+.about-tour { min-height: 0; padding-top: 0; padding-bottom: clamp(48px, 9vh, 100px); border-top: 0; }
+
+/* ===== Where we'll be: a big dotted globe on white, two cities on each side (the layout of popcorn.space) ===== */
+.tour-map { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; padding: calc(var(--hh) + clamp(8px, 3vh, 36px)) 0 20px; text-align: center; }
+.map-title { margin: 0; } /* font and size come from .h-xl, like the other headings */
+@media (min-width: 601px) { .map-title br { display: none; } } /* one line, which leaves the globe more height */
+.map-intro { margin: clamp(8px, 1.8vh, 18px) auto 0; padding-inline: 16px; max-width: 48rem; color: #6b6b6b; line-height: 1.5; text-wrap: balance; }
+.map-grid { flex: 1; width: 100%; max-width: 1500px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(10px, 3vw, 56px); padding-inline: clamp(12px, 3vw, 48px); margin-top: clamp(10px, 3vh, 36px); }
+/* the whole globe, as large as the height under the heading allows */
+.globe { display: block; width: min(52vw, calc(100vh - var(--hh) - 190px), 820px); width: min(52vw, calc(100svh - var(--hh) - 190px), 820px); aspect-ratio: 1; }
+.places { display: grid; gap: clamp(22px, 8vh, 96px); margin: 0; padding: 0; list-style: none; }
+.places li { display: flex; flex-direction: column; }
+.places-left { text-align: right; }
+.places-left li { align-items: flex-end; }
+.places-right { text-align: left; }
+.places-right li { align-items: flex-start; }
+/* each of the four: an icon in a soft circle, a title and a short line, all facing the globe */
+.place-icon { display: grid; place-items: center; width: clamp(48px, 8.4vh, 76px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(145deg, #f6f6f7, #ececef); }
+.place-icon svg { width: 38%; height: 38%; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.places h3 { margin: clamp(10px, 2.2vh, 22px) 0 0; font-size: clamp(1.08rem, 2.4vh, 1.35rem); font-weight: 600; color: var(--ink); }
+.places p { margin: clamp(4px, 1.2vh, 14px) 0 0; max-width: 15rem; color: #6b6b6b; font-size: clamp(.9rem, 1.9vh, 1.05rem); line-height: 1.5; text-wrap: balance; }
+@media (max-width: 900px) { /* narrow: globe on top, the four cities in a 2 x 2 grid under it */
+  .map-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; }
+  .globe { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(100%, 520px); }
+  .places { align-content: start; padding-bottom: 16px; }
+  .places-left, .places-right { text-align: center; }
+  .places-left li, .places-right li { align-items: center; }
+}
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { /* short windows: a smaller globe, so the screen still fits */
+  .tour-map { padding-top: calc(var(--hh) + 4px); padding-bottom: 10px; }
+  .globe { width: min(52vw, calc(100svh - var(--hh) - 150px)); }
+  .places { gap: 18px; }
+}
+
+/* A shorter navigation bar: smaller logo, less space around it */
+:root { --hh: clamp(64px, 6vw, 84px); }
+.logo img { height: clamp(36px, 3.6vw, 52px); }
+.header-inner { padding-block: 12px; }
+.site-header.scrolled .header-inner { padding-block: 8px; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) {
+  :root { --hh: 52px; }
+  .logo img { height: 34px; }
+  .header-inner, .site-header.scrolled .header-inner { padding-block: 6px; }
+}
+
+/* ===== Second design: green. The red design above is the default; the switch in the navigation bar adds .theme-green to <html> ===== */
+html.theme-green { --red-a: #78c8d4; --red-b: #8ed5bb; --red-c: #a9e2a2; --leaf: #a9e2a2; --mint: #caf2d6; --teal: #78c8d4; --sea: #8ed5bb; --lime: #a9e2a2; } /* the background colours of the trial-2 site */
+html.theme-green .b1 { background: radial-gradient(closest-side, #4fb9d6, transparent); }
+html.theme-green .b2 { background: radial-gradient(closest-side, #b5ef86, transparent); }
+html.theme-green .b3 { background: radial-gradient(closest-side, #7fe0c8, transparent); }
+html.theme-green .b4 { background: radial-gradient(closest-side, #eafff4, transparent); }
+html.theme-green .agenda .container { background: #e0f4e6; }
+html.theme-green .stop-date, html.theme-green .stop-body { background: #fff; }
+html.theme-green .stop-date, html.theme-green .stop-more, html.theme-green .stop-events span { color: #17715e; }
+html.theme-green .stop-events li { border-color: #d4ece4; }
+html.theme-green .logo-card { background: linear-gradient(165deg, #ffffff 0%, #f0fbf4 100%); }
+html.theme-green .logo-card::before { background: radial-gradient(260px circle at var(--mx) var(--my), rgba(142, 213, 187, .6), rgba(169, 226, 162, .18) 45%, transparent 70%); }
+html.theme-green .logo-card::after { background: linear-gradient(90deg, #78c8d4, #a9e2a2); }
+html.theme-green .contact-band { background: #caf2d6; }
+
+/* the switch: a small pill with a red and a green dot, the chosen one ringed */
+.header-inner .logo { margin-right: auto; }
+.primary-nav { order: 2; }
+.theme-switch { order: 3; flex: none; display: flex; align-items: center; gap: 6px; margin-left: clamp(16px, 2.4vw, 36px); padding: 5px 7px; border: 1px solid rgba(20, 20, 20, .14); border-radius: var(--radius-pill); background: rgba(255, 255, 255, .8); cursor: pointer; }
+.theme-switch span { width: 18px; height: 18px; border-radius: 50%; opacity: .45; transition: opacity .25s, box-shadow .25s; }
+.theme-switch .dot-red { background: #e5535f; }
+.theme-switch .dot-green { background: #52bfa4; }
+html:not(.theme-green) .theme-switch .dot-red, html.theme-green .theme-switch .dot-green { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--ink); }
+@media (max-width: 900px) { .theme-switch { margin: 0 14px 0 0; } .nav-toggle { order: 4; } }
+
+
+
+
+/* the two sides of the globe stay level: every short line takes the height of the longest one */
+.places p { min-height: 3em; }
+@media (max-width: 600px) { .places p { min-height: 4.5em; } }
+
+/* The navigation bar sits lower (it tightens again once you scroll) */
+.header-inner { padding-block: clamp(22px, 4.5vh, 44px) 12px; }
+/* The first screen's text and animation sit in the middle of the screen: the same space above and below */
+.hero { padding-block: calc(var(--hh) + clamp(14px, 3vh, 30px)); }
+@media (max-width: 960px) { .hero { grid-template-rows: auto minmax(0, 40svh); align-content: center; } } /* stacked: text and animation centred as one block */
+@media (max-width: 960px) { .hero { height: max(100svh, 500px); min-height: 0; } } /* a fixed height, so in short narrow windows the animation shrinks and the spacing stays equal */
+
+/* "About the tour" card: wider, with the lines and the label closer together */
+.about-tour .about-copy-tour { max-width: 1440px; }
+.about-tour .about-copy-tour .lead { max-width: 78rem; line-height: 1.4; letter-spacing: .08em; margin-top: clamp(8px, 1.6vh, 14px); }
+
+/* The open city's events stretch to fill the rest of its card */
+@media (min-width: 761px) {
+  .stop.is-open .stop-body { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; }
+  .stop.is-open .stop-events { align-self: stretch; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+  .stop.is-open .stop-events li { align-content: center; gap: clamp(3px, 1vh, 10px); padding-inline: clamp(14px, 1.6vw, 28px); }
+  .stop.is-open .stop-events span { font-size: clamp(.72rem, 1.7vh, .9rem); }
+  .stop.is-open .stop-events strong { font-size: clamp(1.05rem, 3vh, 1.75rem); }
+  .stop.is-open .stop-events small { font-size: clamp(.85rem, 2.1vh, 1.15rem); }
+}
+
+/* Meet the portfolio: the three company cards are the same size (each fills the tallest one's height) */
+.cards .pcard { display: grid; }
+
+/* About us on a computer: wider text, and tighter spacing in shorter windows, so the whole last screen fits */
+@media (min-width: 961px) {
+  .about-viola .about-grid { grid-template-columns: minmax(0, 52rem); max-width: none; padding-inline: clamp(24px, 3vw, 56px); }
+  .about-viola .about-copy { max-width: 52rem; }
+  .about-viola .about-copy > p:not(.eyebrow) { font-size: clamp(1.05rem, 1.2vw, 1.3rem); }
+}
+@media (min-width: 961px) and (max-height: 900px) {
+  .about-viola .h-spaced { font-size: clamp(1.6rem, 4.6vh, 2.8rem); margin-top: 4px; }
+  .about-viola .about-copy > p:not(.eyebrow) { margin-top: clamp(6px, 1.3vh, 12px); line-height: 1.45; }
+  .about-viola .stats { margin-top: clamp(10px, 2vh, 20px); }
+  .about-viola .stat-num { font-size: clamp(1.9rem, 6vh, 3.4rem); }
+  .about-viola .stat-label { margin-top: .35rem; }
+  .last-screen { gap: clamp(12px, 2.4vh, 24px); }
+}
+
+/* Side by side: the title, text and buttons are what sits in the middle of the screen; "Add to calendar" hangs below them */
+@media (min-width: 961px) { .hero .hero-copy .hero-meta { position: absolute; top: 100%; } }
+
+/* In the portfolio cards the Aryon logo is drawn larger */
+.pc-logo img[src$="logo-aryon.png"] { transform: scale(1.12); }
+
+/* More room between the "About the tour" card and the globe screen */
+.about-tour { padding-bottom: clamp(100px, 24vh, 240px); }
+@media (max-width: 600px) { .about-tour { padding-bottom: clamp(80px, 14vh, 130px); } }
+
+/* The globe drawn 30% smaller than the size rules above give it */
+.globe { width: calc(.7 * min(52vw, calc(100svh - var(--hh) - 190px), 820px)); }
+@media (max-width: 900px) { .globe { width: calc(.7 * min(100%, 520px)); } }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .globe { width: calc(.7 * min(52vw, calc(100svh - var(--hh) - 150px))); } }
+
+/* The Statue of Liberty is tall and thin, so it is drawn larger than the other three icons to look as big */
+.stop-art[src$="icon-liberty.png"] { scale: 1.35; transform-origin: 50% 100%; }
+.stop.is-open .stop-art[src$="icon-liberty.png"] { transform-origin: 50% 50%; }
+
+/* Contact band on a computer: the question and its button on the left, the social links on the right */
+@media (min-width: 800px) { .contact-band .cb-left { order: 0; } }
+
+/* Meet the team: five equal cards in one row */
+.team { text-align: center; }
+.team-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 24px); max-width: 1240px; margin: clamp(24px, 4.5vh, 52px) auto 0; padding: 0; list-style: none; }
+.person { display: flex; flex-direction: column; align-items: center; padding: clamp(18px, 3.4vh, 32px) 10px clamp(16px, 2.8vh, 26px); background: #fff; border: 1px solid rgba(18, 58, 79, .1); border-radius: 26px; box-shadow: 0 24px 40px -28px rgba(18, 58, 79, .5); }
+.person-photo { display: grid; place-items: center; width: clamp(72px, 15vh, 130px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #f9dcd9; color: #8c2038; font-size: clamp(1.3rem, 3vh, 1.8rem); font-weight: 600; }
+.person-photo img { width: 100%; height: 100%; object-fit: cover; }
+.person-photo svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+html.theme-green .person-photo { background: #cdeee2; color: #0f5c4b; }
+.person strong { margin-top: clamp(12px, 2.2vh, 20px); font-size: clamp(1rem, 2.4vh, 1.25rem); font-weight: 600; color: var(--ink); line-height: 1.3; }
+.person > span { margin-top: 4px; color: #5c5c5c; font-size: clamp(.85rem, 1.9vh, 1rem); line-height: 1.45; }
+.person-li { margin-top: clamp(10px, 2vh, 18px); font-size: .9rem; font-weight: 600; color: var(--navy); text-decoration: none; }
+.person-li[href]:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .team-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+  .person:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 5px); }
+  .person { padding: 14px 8px; border-radius: 18px; }
+  .person-photo { width: 64px; }
+  .person strong { margin-top: 8px; font-size: .95rem; }
+  .person > span { font-size: .8rem; }
+  .person-li { margin-top: 6px; font-size: .8rem; }
+}
+
+/* Meet the portfolio on a computer: title on the left, explanation on the right, both lined up with the cards */
+@media (min-width: 861px) {
+  .portfolio .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 80px); max-width: calc(67.5rem + 2 * clamp(16px, 3vw, 44px) + 2 * var(--pad)); text-align: left; }
+  .portfolio .eyebrow { grid-column: 1; grid-row: 1; justify-self: start; text-align: left; }
+  .portfolio h2 { grid-column: 1; grid-row: 2; text-align: left; }
+  .portfolio .sub { grid-column: 2; grid-row: 2; align-self: center; margin: 0; max-width: none; text-align: left; }
+  .portfolio .cards { grid-column: 1 / -1; }
+}
+
+/* Register button on each event. It opens the link once the event's <a class="ev-reg"> has an href. */
+.stop-events li { position: relative; padding-right: 130px; }
+.stop.is-open .stop-events li { padding-right: 130px; }
+.ev-reg { position: absolute; right: 12px; top: 50%; translate: 0 -50%; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: #fff; font-size: .82rem; text-decoration: none; }
+.ev-reg b { font-weight: 600; }
+.ev-reg svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ev-reg[href]:hover { opacity: .85; }
+@media (max-width: 760px) {
+  .stop-events li, .stop.is-open .stop-events li { padding-right: 56px; }
+  .ev-reg { right: 8px; padding: 9px; }
+  .ev-reg b { display: none; }
+}
+
+/* Globe screen: each point is one sentence, its first word in bold */
+.places p { margin-top: clamp(10px, 2vh, 20px); min-height: 4.5em; color: #444; font-size: clamp(1rem, 2.2vh, 1.2rem); }
+.places p strong { font-weight: 700; color: var(--ink); }
+@media (max-width: 600px) { .places p { min-height: 4.5em; font-size: .95rem; } }
+
+/* Register button, minimal: just a small icon and the word, no filled shape */
+.ev-reg { padding: 8px 4px; gap: 6px; background: none; color: #c22f4b; border-radius: 6px; }
+.ev-reg b { font-weight: 500; }
+.ev-reg svg { width: 16px; height: 16px; stroke-width: 1.5; }
+html.theme-green .ev-reg { color: #17715e; }
+.ev-reg[href]:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) { .ev-reg { padding: 10px; } .ev-reg svg { width: 19px; height: 19px; } }
+
+/* A city with two events (New York): a wider card, no boxes around the events, just a line between them */
+@media (min-width: 761px) {
+  .stop[data-stop="new-york"].is-open { flex-grow: 2.8; }
+  .stop.is-open .stop-events:has(li + li) { gap: 0; padding: 0; margin-top: clamp(6px, 1vh, 12px); }
+  .stop.is-open .stop-events:has(li + li) li { border: 0; border-radius: 0; gap: clamp(3px, .8vh, 8px); padding-block: 2px; }
+  .stop.is-open .stop-events:has(li + li) li + li { border-top: 1px solid rgba(18, 58, 79, .12); }
+  .stop.is-open .stop-events:has(li + li) span { font-size: .72rem; }
+  .stop.is-open .stop-events:has(li + li) strong { font-size: clamp(1.02rem, 2.4vh, 1.35rem); }
+  .stop.is-open .stop-events:has(li + li) small { font-size: clamp(.84rem, 1.8vh, .95rem); }
+}
+/* a little more height for the city cards in taller windows */
+@media (min-width: 761px) and (min-height: 701px) { .stops { height: clamp(356px, 49vh, 480px); } }
