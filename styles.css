@@ -31,15 +31,15 @@
 *, *::before, *::after { box-sizing: border-box; }
 /* Root size follows the window: 16px up to ~1440px wide, growing smoothly to 22px on very large screens.
    Every font-size below is in rem (or clamp with rem), so all text scales with it. */
-:root { --vw: min(1vw, 1.7vh); } /* a "width unit" that also shrinks in short windows, so text always fits one screen */
+:root { --vw: min(.87vw, 1.48vh); } /* a "width unit" that also shrinks in short windows, so text always fits one screen */
 html {
   scrollbar-gutter: stable; /* the scroll bar's space is always kept, so locking / unlocking scroll (the opening screen) never shifts the layout */
   background: #fff;
-  font-size: clamp(17px, calc(.6vw + 8.8px), 24px); scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
+  font-size: clamp(16px, calc(.52vw + 7.7px), 21px); scroll-behavior: smooth; scroll-padding-top: 90px; -webkit-text-size-adjust: 100%; }
 @media (min-aspect-ratio: 1/1) {
-  /* landscape windows: base size is also capped by window height. Raised (was min(.55vw + 8.1px, 1.8vh), about 14px on a laptop):
-     every text size on the page is in rem, so this one line makes all of it larger. */
-  html { font-size: clamp(16px, min(calc(.67vw + 9.7px), 2.5vh), 26px); }
+  /* landscape windows: base size is also capped by window height. Kept small for a minimal look;
+     the text sizes on the page are in rem, so this one line scales them together. */
+  html { font-size: clamp(14px, min(calc(.58vw + 8.5px), 2.18vh), 22px); }
 }
 body {
   margin: 0;
@@ -279,8 +279,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pc-logo { flex: 1; display: grid; place-items: center; min-height: 3.2rem; mix-blend-mode: multiply; /* melts the white box of the Predict and Aryon files into the card */ }
 .pc-logo img { width: auto; height: auto; max-width: 70%; max-height: 72%; object-fit: contain; transition: scale .4s var(--ease); }
 .logo-card:hover .pc-logo img, .logo-card:focus-visible .pc-logo img { scale: 1.06; }
-/* Gin logo rendered fully black (its PNG is transparent, so brightness(0) turns the purple mark and the dark wordmark pure black) */
-img[src$="logo-gin.png"] { filter: brightness(0); }
 .pc-bottom { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
 .pc-line { font-size: .95rem; line-height: 1.3; color: #3e5560; max-width: 78%; }
 .pc-go {
@@ -763,9 +761,6 @@ html.intro-on { overflow: hidden; }
 html.intro-on .site-header, html.intro-on .hero-copy, html.intro-on .trust, html.intro-on .hero-statue { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } .site-header, .hero-copy, .trust, .hero-statue { animation: none; } }
 
-/* Gin logo drawn fully black (the file has a purple icon): applies to the portfolio card and to the pop-up */
-img[src$="logo-gin.png"] { filter: brightness(0); }
-
 /* The three figures on the last screen: a large navy number over a small spaced label, with thin lines between.
    (.about-viola in front so this wins over the older size rules in the screen-size blocks above.) */
 .about-viola .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: stretch; gap: 0; width: min(100%, 44rem); margin-top: clamp(14px, 3vh, 34px); }
@@ -828,9 +823,9 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 }
 
 /* "About the tour": a larger paragraph */
-.about-tour .lead { font-size: clamp(1.7rem, calc(2.7 * var(--vw)), 2.4rem); max-width: 64rem; }
-@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .about-tour .lead { font-size: clamp(1.35rem, calc(1.95 * var(--vw)), 1.8rem); } }
-@media (max-width: 600px) { .about-tour .lead { font-size: 1.45rem; } }
+.about-tour .lead { font-size: clamp(1.3rem, calc(2.1 * var(--vw)), 1.7rem); max-width: 44rem; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .about-tour .lead { font-size: clamp(1.15rem, calc(1.7 * var(--vw)), 1.45rem); } }
+@media (max-width: 600px) { .about-tour .lead { font-size: 1.2rem; } }
 
 /* Portfolio sits on a darker pink, so its small grey texts are darkened to stay readable */
 .portfolio .eyebrow, .portfolio .sub { color: #1f1f1f; }
@@ -883,11 +878,11 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 .stop-name { font: inherit; font-size: clamp(1.3rem, calc(2.2 * var(--vw)), 2.1rem); letter-spacing: -.02em; line-height: 1.15; background: none; border: 0; padding: .3em 0 0; color: var(--ink); cursor: pointer; white-space: nowrap; }
 .stop-when { margin: .25rem 0 0; font-size: .95rem; color: #6a6a6a; }
 .stop-more { margin-top: clamp(10px, 2.4vh, 24px); font-size: .9rem; color: #c22f4b; white-space: nowrap; }
-.stop-events { list-style: none; width: 100%; margin: clamp(8px, 1.5vh, 14px) 0 0; padding: 6px; display: grid; gap: 6px; background: #fff; border-radius: 14px; text-align: left; animation: panel-in .5s var(--ease); }
-.stop-events li { display: grid; gap: 2px; padding: clamp(5px, .8vh, 9px) 14px; border: 1px solid #f3dcda; border-radius: 10px; }
+.stop-events { list-style: none; width: 100%; margin: clamp(8px, 1.5vh, 14px) 0 0; padding: 0; display: grid; gap: 6px; text-align: left; animation: panel-in .5s var(--ease); }
+.stop-events li { display: grid; gap: 2px; padding: clamp(5px, .8vh, 9px) 2px; } /* no boxes around the events, just a line between two */
+.stop-events li + li { border-top: 1px solid rgba(18, 58, 79, .12); }
 .stop-events span { font: 600 .72rem ui-monospace, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #c22f4b; }
 .stop-events strong { font-weight: 600; font-size: clamp(1.02rem, 2.2vh, 1.25rem); line-height: 1.22; }
-.stop-events small { font-size: clamp(.84rem, 1.7vh, .95rem); color: #555; line-height: 1.25; }
 .stop:not(.is-open) .stop-events, .stop.is-open .stop-when, .stop.is-open .stop-more { display: none; }
 .agenda .meet-link { margin-top: clamp(14px, 2.6vh, 28px); }
 @media (max-width: 760px) { /* phone: the cards stack */
@@ -916,7 +911,7 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 
 /* "About the tour" sits on the same kind of card, the same width as the Agenda's */
 .about-tour { padding-inline: 0; }
-.about-tour .about-copy-tour { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1080px; min-height: clamp(300px, 46vh, 440px); justify-content: center; align-items: center; padding: clamp(24px, 4.5vh, 48px) clamp(18px, 4vw, 64px); background: #fff; border-radius: clamp(18px, 2vw, 30px); }
+.about-tour .about-copy-tour { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 780px; min-height: clamp(200px, 30vh, 290px); justify-content: center; align-items: center; padding: clamp(20px, 3.5vh, 36px) clamp(18px, 3vw, 44px); background: #fff; border-radius: clamp(18px, 2vw, 30px); }
 .about-tour .about-copy-tour .eyebrow, .about-tour .about-copy-tour .lead, .about-tour .about-copy-tour .lead strong { color: var(--ink); }
 .about-tour .type-caret { background: var(--ink); }
 /* the white card starts right where the first screen ends */
@@ -971,10 +966,9 @@ html.theme-green .b1 { background: radial-gradient(closest-side, #4fb9d6, transp
 html.theme-green .b2 { background: radial-gradient(closest-side, #b5ef86, transparent); }
 html.theme-green .b3 { background: radial-gradient(closest-side, #7fe0c8, transparent); }
 html.theme-green .b4 { background: radial-gradient(closest-side, #eafff4, transparent); }
-html.theme-green .agenda .container { background: #e0f4e6; }
-html.theme-green .stop-date, html.theme-green .stop-body { background: #fff; }
+html.theme-green .agenda .container { background: #fff; }
+html.theme-green .stop-date, html.theme-green .stop-body { background: #eaf6ee; }
 html.theme-green .stop-date, html.theme-green .stop-more, html.theme-green .stop-events span { color: #17715e; }
-html.theme-green .stop-events li { border-color: #d4ece4; }
 html.theme-green .logo-card { background: linear-gradient(165deg, #ffffff 0%, #f0fbf4 100%); }
 html.theme-green .logo-card::before { background: radial-gradient(260px circle at var(--mx) var(--my), rgba(142, 213, 187, .6), rgba(169, 226, 162, .18) 45%, transparent 70%); }
 html.theme-green .logo-card::after { background: linear-gradient(90deg, #78c8d4, #a9e2a2); }
@@ -1004,9 +998,9 @@ html:not(.theme-green) .theme-switch .dot-red, html.theme-green .theme-switch .d
 @media (max-width: 960px) { .hero { grid-template-rows: auto minmax(0, 40svh); align-content: center; } } /* stacked: text and animation centred as one block */
 @media (max-width: 960px) { .hero { height: max(100svh, 500px); min-height: 0; } } /* a fixed height, so in short narrow windows the animation shrinks and the spacing stays equal */
 
-/* "About the tour" card: wider, with the lines and the label closer together */
-.about-tour .about-copy-tour { max-width: 1440px; }
-.about-tour .about-copy-tour .lead { max-width: 78rem; line-height: 1.4; letter-spacing: .08em; margin-top: clamp(8px, 1.6vh, 14px); }
+/* "About the tour" card: compact, with the lines and the label closer together */
+.about-tour .about-copy-tour { max-width: 780px; }
+.about-tour .about-copy-tour .lead { max-width: 44rem; line-height: 1.4; letter-spacing: .08em; margin-top: clamp(8px, 1.6vh, 14px); }
 
 /* The open city's events stretch to fill the rest of its card */
 @media (min-width: 761px) {
@@ -1014,8 +1008,7 @@ html:not(.theme-green) .theme-switch .dot-red, html.theme-green .theme-switch .d
   .stop.is-open .stop-events { align-self: stretch; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
   .stop.is-open .stop-events li { align-content: center; gap: clamp(3px, 1vh, 10px); padding-inline: clamp(14px, 1.6vw, 28px); }
   .stop.is-open .stop-events span { font-size: clamp(.72rem, 1.7vh, .9rem); }
-  .stop.is-open .stop-events strong { font-size: clamp(1.05rem, 3vh, 1.75rem); }
-  .stop.is-open .stop-events small { font-size: clamp(.85rem, 2.1vh, 1.15rem); }
+  .stop.is-open .stop-events strong { font-size: clamp(1.05rem, 2.5vh, 1.4rem); }
 }
 
 /* Meet the portfolio: the three company cards are the same size (each fills the tallest one's height) */
@@ -1025,13 +1018,13 @@ html:not(.theme-green) .theme-switch .dot-red, html.theme-green .theme-switch .d
 @media (min-width: 961px) {
   .about-viola .about-grid { grid-template-columns: minmax(0, 52rem); max-width: none; padding-inline: clamp(24px, 3vw, 56px); }
   .about-viola .about-copy { max-width: 52rem; }
-  .about-viola .about-copy > p:not(.eyebrow) { font-size: clamp(1.05rem, 1.2vw, 1.3rem); }
+  .about-viola .about-copy > p:not(.eyebrow) { font-size: clamp(1.05rem, 1.05vw, 1.15rem); }
 }
 @media (min-width: 961px) and (max-height: 900px) {
-  .about-viola .h-spaced { font-size: clamp(1.6rem, 4.6vh, 2.8rem); margin-top: 4px; }
+  .about-viola .h-spaced { font-size: clamp(1.6rem, 4vh, 2.4rem); margin-top: 4px; }
   .about-viola .about-copy > p:not(.eyebrow) { margin-top: clamp(6px, 1.3vh, 12px); line-height: 1.45; }
   .about-viola .stats { margin-top: clamp(10px, 2vh, 20px); }
-  .about-viola .stat-num { font-size: clamp(1.9rem, 6vh, 3.4rem); }
+  .about-viola .stat-num { font-size: clamp(1.9rem, 5.2vh, 3rem); }
   .about-viola .stat-label { margin-top: .35rem; }
   .last-screen { gap: clamp(12px, 2.4vh, 24px); }
 }
@@ -1066,7 +1059,7 @@ html:not(.theme-green) .theme-switch .dot-red, html.theme-green .theme-switch .d
 .person-photo img { width: 100%; height: 100%; object-fit: cover; }
 .person-photo svg { width: 46%; height: 46%; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 html.theme-green .person-photo { background: #cdeee2; color: #0f5c4b; }
-.person strong { margin-top: clamp(12px, 2.2vh, 20px); font-size: clamp(1rem, 2.4vh, 1.25rem); font-weight: 600; color: var(--ink); line-height: 1.3; }
+.person strong { margin-top: clamp(12px, 2.2vh, 20px); font-size: clamp(1rem, 2.1vh, 1.15rem); font-weight: 600; color: var(--ink); line-height: 1.3; }
 .person > span { margin-top: 4px; color: #5c5c5c; font-size: clamp(.85rem, 1.9vh, 1rem); line-height: 1.45; }
 .person-li { margin-top: clamp(10px, 2vh, 18px); font-size: .9rem; font-weight: 600; color: var(--navy); text-decoration: none; }
 .person-li[href]:hover { text-decoration: underline; }
@@ -1103,7 +1096,7 @@ html.theme-green .person-photo { background: #cdeee2; color: #0f5c4b; }
 }
 
 /* Globe screen: each point is one sentence, its first word in bold */
-.places p { margin-top: clamp(10px, 2vh, 20px); min-height: 4.5em; color: #444; font-size: clamp(1rem, 2.2vh, 1.2rem); }
+.places p { margin-top: clamp(10px, 2vh, 20px); min-height: 4.5em; color: #444; font-size: clamp(1rem, 1.9vh, 1.1rem); }
 .places p strong { font-weight: 700; color: var(--ink); }
 @media (max-width: 600px) { .places p { min-height: 4.5em; font-size: .95rem; } }
 
@@ -1115,21 +1108,22 @@ html.theme-green .ev-reg { color: #17715e; }
 .ev-reg[href]:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) { .ev-reg { padding: 10px; } .ev-reg svg { width: 19px; height: 19px; } }
 
-/* A city with two events (New York): a wider card, no boxes around the events, just a line between them */
+/* A city with two events (New York): a wider card and slightly smaller text */
 @media (min-width: 761px) {
   .stop[data-stop="new-york"].is-open { flex-grow: 2.8; }
-  .stop.is-open .stop-events:has(li + li) { gap: 0; padding: 0; margin-top: clamp(6px, 1vh, 12px); }
-  .stop.is-open .stop-events:has(li + li) li { border: 0; border-radius: 0; gap: clamp(3px, .8vh, 8px); padding-block: 2px; }
-  .stop.is-open .stop-events:has(li + li) li + li { border-top: 1px solid rgba(18, 58, 79, .12); }
+  .stop.is-open .stop-events { gap: 0; margin-top: clamp(6px, 1vh, 12px); }
+  .stop.is-open .stop-events:has(li + li) li { gap: clamp(3px, .8vh, 8px); padding-block: 2px; }
   .stop.is-open .stop-events:has(li + li) span { font-size: .72rem; }
   .stop.is-open .stop-events:has(li + li) strong { font-size: clamp(1.02rem, 2.4vh, 1.35rem); }
-  .stop.is-open .stop-events:has(li + li) small { font-size: clamp(.84rem, 1.8vh, .95rem); }
 }
 /* a little more height for the city cards in taller windows */
-@media (min-width: 761px) and (min-height: 701px) { .stops { height: clamp(356px, 49vh, 480px); } }
+@media (min-width: 761px) and (min-height: 701px) { .stops { height: clamp(310px, 43vh, 420px); } }
 
 /* Normal space between letters everywhere: no stretched or squeezed text */
 *, *::before, *::after { letter-spacing: normal !important; }
 .h1-big { padding-right: 0; }
 .stop-date, .stop-events span, .pc-num { font-family: var(--font-sans); } /* the typewriter font looked spaced out */
 @media (max-width: 600px) { .hero h1.h1-split { font-size: min(16.2vw, 9vh); } } /* "Cyber Tour" keeps its side margin without the squeezed letters */
+
+/* Phones: form fields stay at 16px, so the browser does not zoom in when one is tapped */
+@media (max-width: 760px) { .contact-form input, .contact-form select, .contact-form textarea { font-size: 16px; } }

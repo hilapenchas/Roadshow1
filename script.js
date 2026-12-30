@@ -580,7 +580,7 @@
     gin: {
       name: 'Gin',
       topic: 'Gin',
-      logo: 'assets/logo-gin.png',
+      logo: 'assets/logo-gin.svg',
       url: '',
       text: [
         'Gin is the autonomous infrastructure security platform - defending against zero-days and AI-driven attackers.',
