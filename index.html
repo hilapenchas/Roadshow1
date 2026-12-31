@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bebas+Neue&family=Inter:wght@300;400;500;600&family=Manrope:wght@400;500;700;800&family=Orbitron:wght@400;500;600&family=Outfit:wght@300;500;600&family=Pacifico&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=111">
+  <link rel="stylesheet" href="styles.css?v=178">
   <script>
     /* Always open (and refresh) on the home screen: don't let the browser restore the old scroll position, and drop any #section from the address. Menu links still work once the page is open. */
     (function () {
@@ -86,52 +86,66 @@
         <span class="blob-wrap bw1"><span class="blob b1"></span></span>
         <span class="blob-wrap bw2"><span class="blob b2"></span></span>
         <span class="blob-wrap bw3"><span class="blob b3"></span></span>
-        <span class="blob-wrap bw4"><span class="blob b4"></span></span>
-        <span class="glow"></span>
       </div>
+      <!-- Animated morphing shapes, removed for now; remove the comment marks around this block to show it again.
       <div class="hero-statue" aria-hidden="true">
-        <!-- Animated morphing shapes with the Viola logo, transparent background (script.js sizes and places the box). -->
         <img src="assets/animation-nologos.webp" alt="" width="1000" height="1000" decoding="async">
       </div>
+      -->
       <div class="hero-copy">
-        <h1 class="h1-split" aria-label="Viola Ventures’ 2027 Cyber Tour"><span class="h1-top" aria-hidden="true">Viola Ventures’ 2027</span><span class="h1-big" aria-hidden="true">Cyber <span class="h1-mark">Tour</span></span></h1>
-        <p>We’re excited to announce the Viola Ventures Cyber Tour across Texas and New York, running January 31 to February 6, 2027.</p>
+        <h1 class="h1-split h1-road"><span class="h1-top">Viola Ventures’ 2027 Cyber Tour</span><span class="h1-big">Israel’s cyber teams, on the road</span></h1>
+        <p>We are coming to the US with the next generation of Israel’s cybersecurity teams to meet with leading security leaders to build the future of cybersecurity together.</p>
         <div class="hero-actions">
-          <button class="pill pill-dark" type="button" data-goto-stop="dallas">Texas<svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button class="pill pill-dark" type="button" data-goto-stop="new-york">New York <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
-        <div class="hero-meta">
+          <button class="pill pill-dark" type="button" data-goto-stop="dallas">Texas · Feb 1–3<svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="pill pill-dark" type="button" data-goto-stop="new-york">New York · Feb 4–5<svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <!-- "Add to calendar" removed; remove the comment marks around this button to show it again.
           <button class="cal-link" id="add-cal" type="button" aria-haspopup="dialog">
             <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M2 6.5h12M5.5 1.8v2.6M10.5 1.8v2.6M8 8.3v3.4M6.3 10h3.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             Add to calendar
           </button>
+          -->
         </div>
       </div>
 
-      <!-- (the "In collaboration with:" logo stripe was removed from the bottom of the hero) -->
-    </section>
-
-    <!-- ============ About the tour ============ -->
-    <section class="about-tour reveal" aria-label="About the tour">
-      <div class="about-copy-tour">
-        <p class="eyebrow">About the tour</p>
-        <p class="lead">We are coming to the US with Israel’s most promising cybersecurity teams to connect with leading CISOs and security leaders <strong>to build the future of cybersecurity together.</strong></p>
+      <!-- Partners strip. The two lists are identical: the second one fills in behind the first so the loop has no gap.
+           The logos are in assets/partners/ (from each organisation's own site or event page). -->
+      <div class="partners">
+        <p class="partners-label">Our partners</p>
+        <div class="partners-view">
+          <div class="partners-track">
+            <ul class="partners-group" aria-label="Our partners">
+              <li><img class="p-millennium" src="assets/partners/millennium.webp" alt="The Millennium Alliance" width="163" height="80"></li>
+              <li><img class="p-runtime" src="assets/partners/runtime.png" alt="Runtime Ventures" width="500" height="180"></li>
+              <li><img class="p-hubscale" src="assets/partners/hubscale.svg" alt="Hubscale" width="163" height="50"></li>
+              <li><img class="p-austin" src="assets/partners/keep-austin-secure.png" alt="Keep Austin Secure" width="338" height="267"></li>
+              <li><img class="p-cybrsec" src="assets/partners/cybrsec.png" alt="CYBR.SEC.Community" width="416" height="364"></li>
+              <li><img class="p-evolution" src="assets/partners/evolution.png" alt="Evolution Equity Partners" width="2284" height="729"></li>
+            </ul>
+            <ul class="partners-group" aria-hidden="true">
+              <li><img class="p-millennium" src="assets/partners/millennium.webp" alt="The Millennium Alliance" width="163" height="80"></li>
+              <li><img class="p-runtime" src="assets/partners/runtime.png" alt="Runtime Ventures" width="500" height="180"></li>
+              <li><img class="p-hubscale" src="assets/partners/hubscale.svg" alt="Hubscale" width="163" height="50"></li>
+              <li><img class="p-austin" src="assets/partners/keep-austin-secure.png" alt="Keep Austin Secure" width="338" height="267"></li>
+              <li><img class="p-cybrsec" src="assets/partners/cybrsec.png" alt="CYBR.SEC.Community" width="416" height="364"></li>
+              <li><img class="p-evolution" src="assets/partners/evolution.png" alt="Evolution Equity Partners" width="2284" height="729"></li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- ============ Where we'll be: a dotted globe turned to the US (drawn by script.js), two cities on each side ============ -->
-    <section class="tour-map reveal" aria-labelledby="map-h">
-      <h2 id="map-h" class="h-xl map-title">Two states.<br> Four cities.</h2>
-      <p class="map-intro">The Viola Ventures Cyber Tour across Texas and New York, January 31 to February 6, 2027.</p>
+    <section class="tour-map reveal" aria-label="What to expect on the tour">
       <div class="map-grid">
         <ul class="places places-left">
-          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.1 2.8-4.7 5.5-4.7s4.9 1.6 5.5 4.7M15.8 5.5a3.2 3.2 0 0 1 0 6M17.6 14.7c1.6.7 2.6 2.1 2.9 4.3"/></svg></span><p><strong>Meet</strong> Israel’s promising cybersecurity companies</p></li>
-          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.3 17.5h5.4M10.2 20.5h3.6M12 3.5a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.9v1.3h5.4v-1.3c0-.8.3-1.4.9-1.9A6 6 0 0 0 12 3.5z"/></svg></span><p><strong>Learn</strong> what’s changing in cybersecurity</p></li>
+          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.1 2.8-4.7 5.5-4.7s4.9 1.6 5.5 4.7M15.8 5.5a3.2 3.2 0 0 1 0 6M17.6 14.7c1.6.7 2.6 2.1 2.9 4.3"/></svg></span><p><strong>Meet</strong> Israel’s most promising cybersecurity companies.</p></li>
+          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.3 17.5h5.4M10.2 20.5h3.6M12 3.5a6 6 0 0 0-3.6 10.8c.6.5.9 1.1.9 1.9v1.3h5.4v-1.3c0-.8.3-1.4.9-1.9A6 6 0 0 0 12 3.5z"/></svg></span><p><strong>Discover</strong> The trends and developments shaping the future of cybersecurity.</p></li>
         </ul>
-        <canvas class="globe" role="img" aria-label="Globe turned to the United States, with Texas and New York highlighted, marking Dallas, Austin, Houston and New York"></canvas>
+        <!-- Globe removed for now; remove the comment marks around the next line to show it again.
+        <canvas class="globe" role="img" aria-label="Globe turned to the United States, with Texas and New York highlighted, marking Dallas, Austin, Houston and New York"></canvas> -->
         <ul class="places places-right">
-          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg></span><p><strong>Share</strong> about what you see in the cyber space with other security experts</p></li>
-          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="6" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.4 10.8l6.8-3.6M8.4 13.2l6.8 3.6"/></svg></span><p><strong>Connect</strong> with security leaders and founders</p></li>
+          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z"/></svg></span><p><strong>Exchange</strong> Perspectives and insights with fellow security experts.</p></li>
+          <li><span class="place-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="17.5" cy="6" r="2.6"/><circle cx="17.5" cy="18" r="2.6"/><path d="M8.4 10.8l6.8-3.6M8.4 13.2l6.8 3.6"/></svg></span><p><strong>Connect</strong> With leading security executives, innovators and founders.</p></li>
         </ul>
       </div>
     </section>
@@ -142,22 +156,21 @@
         <div class="agenda-top">
           <div class="agenda-words">
             <p class="eyebrow eyebrow-left">Agenda</p>
-            <h2 id="agenda-h" class="h-xl">Join us</h2>
-            <p class="agenda-intro">We’re hosting several events across Texas and New York, from morning sessions to evening gatherings. See what’s planned and join the event that you like!</p>
+            <h2 id="agenda-h" class="h-xl">Join us in Texas <br>and New York</h2>
+            <p class="sub agenda-intro">Join us for a series of exclusive events. Explore the schedule, choose the sessions that interest you, and register to attend!</p>
           </div>
-          <button class="meet-link" type="button" data-open-contact data-topic="1:1 founder meeting">Book a meeting with the founders <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
 
         <!-- Registration links: add href="https://…" to an event's "ev-reg" link to switch its button on. -->
         <div class="stops">
-          <article class="stop is-open" data-stop="dallas">
+          <article class="stop" data-stop="dallas">
             <p class="stop-date">Feb 1</p>
             <div class="stop-body">
               <img class="stop-art" src="assets/icon-star.png" alt="">
-              <h3><button class="stop-name" type="button" aria-expanded="true">Dallas</button></h3>
+              <h3><button class="stop-name" type="button" aria-expanded="false">Dallas</button></h3>
               <p class="stop-when">6 PM – 9 PM</p>
               <ul class="stop-events">
-                <li><span>6 PM – 9 PM</span><strong>CISO Dinner with Millennium</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for CISO Dinner with Millennium"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><span>6 PM – 9 PM</span><strong>Intimate CISO Dinner with Millennium</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for Intimate CISO Dinner with Millennium"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
               </ul>
               <span class="stop-more" aria-hidden="true">See events →</span>
             </div>
@@ -170,7 +183,7 @@
               <h3><button class="stop-name" type="button" aria-expanded="false">Austin</button></h3>
               <p class="stop-when">6 PM – 9 PM</p>
               <ul class="stop-events">
-                <li><span>6 PM – 9 PM</span><strong>CISO Dinner with Runtime and Hubscale / Keep Austin Secure</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for CISO Dinner with Runtime and Hubscale / Keep Austin Secure"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><span>6 PM – 9 PM</span><strong>Exclusive CISO Dinner with Runtime Ventures and Hubscale</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for Exclusive CISO Dinner with Runtime Ventures and Hubscale"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
               </ul>
               <span class="stop-more" aria-hidden="true">See events →</span>
             </div>
@@ -183,7 +196,7 @@
               <h3><button class="stop-name" type="button" aria-expanded="false">Houston</button></h3>
               <p class="stop-when">6 PM – 9 PM</p>
               <ul class="stop-events">
-                <li><span>6 PM – 9 PM</span><strong>CISO Dinner with CYBER.SEC.Community</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for CISO Dinner with CYBER.SEC.Community"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><span>6 PM – 9 PM</span><strong>CISOs and founders exclusive dinner hosted in partnership with CYBER.SEC.Community</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for CISOs and founders exclusive dinner hosted in partnership with CYBER.SEC.Community"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
               </ul>
               <span class="stop-more" aria-hidden="true">See events →</span>
             </div>
@@ -197,12 +210,13 @@
               <p class="stop-when">Two days</p>
               <ul class="stop-events">
                 <li><span>Feb 4 · 6 PM – 9 PM</span><strong>CISO Dinner with Evolution</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for CISO Dinner with Evolution"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
-                <li><span>Feb 5 · 9 AM – 12 PM</span><strong>Israeli Cyber Breakfast</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for Israeli Cyber Breakfast"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
+                <li><span>Feb 5 · 9 AM – 12 PM</span><strong>Israeli Cyber Breakfast co-hosted with Israeli Mapped in NYC</strong><a class="ev-reg" target="_blank" rel="noopener" aria-label="Register for Israeli Cyber Breakfast co-hosted with Israeli Mapped in NYC"><b>Register</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></li>
               </ul>
               <span class="stop-more" aria-hidden="true">See events →</span>
             </div>
           </article>
         </div>
+        <button class="meet-link" type="button" data-open-contact data-topic="1:1 founder meeting">Book a meeting with the founders <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <!-- Skyline drawing hidden for now; remove the comment marks around the next tag to show it again.
         <img class="tour-skyline" src="assets/skyline-texas-newyork-line-thin.png" alt="" width="4261" height="753" aria-hidden="true">
         -->
@@ -211,34 +225,45 @@
 
     <!-- ============ Portfolio ============ -->
     <section class="portfolio reveal" id="portfolio" aria-labelledby="portfolio-h">
-      <div class="container">
+      <div class="pf-track">
+      <div class="container pf-stage">
         <p class="eyebrow eyebrow-left">Meet the Portfolio</p>
         <h2 id="portfolio-h" class="h-xl">Israel's leading Cyber Security Companies</h2>
-        <p class="sub sub-wide">We back the next generation of founders and category-defining companies. Explore the portfolio companies joining the roadshow.</p>
+        <p class="sub sub-wide">We back the next generation of founders and <br>category-defining companies. Explore the portfolio <br>companies joining the tour.</p>
 
-        <ul class="cards">
-          <li class="pcard" style="--i:0">
-            <button class="logo-card" type="button" data-company="predict" aria-haspopup="dialog" aria-label="Predict — learn more">
-              <span class="pc-top"><span class="pc-num">01</span><span class="pc-tag">Insider risk</span></span>
-              <span class="pc-logo"><img src="assets/logo-predict.png" alt="Predict" width="541" height="132" loading="lazy"></span>
-              <span class="pc-bottom"><span class="pc-line">Protects how people use AI, data and tools</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
-            </button>
-          </li>
-          <li class="pcard" style="--i:1">
-            <button class="logo-card" type="button" data-company="aryon" aria-haspopup="dialog" aria-label="Aryon — learn more">
-              <span class="pc-top"><span class="pc-num">02</span><span class="pc-tag">Cloud security</span></span>
-              <span class="pc-logo"><img src="assets/logo-aryon.png" alt="Aryon" width="527" height="184" loading="lazy"></span>
-              <span class="pc-bottom"><span class="pc-line">Stops risky resources before they reach production</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
-            </button>
-          </li>
-          <li class="pcard" style="--i:2">
-            <button class="logo-card" type="button" data-company="gin" aria-haspopup="dialog" aria-label="Gin — learn more">
-              <span class="pc-top"><span class="pc-num">03</span><span class="pc-tag">Infrastructure security</span></span>
-              <span class="pc-logo"><img src="assets/logo-gin.svg?v=2" alt="Gin" width="559" height="354" loading="lazy"></span>
-              <span class="pc-bottom"><span class="pc-line">Autonomous defense against zero-days</span><span class="pc-go" aria-hidden="true">&#8599;</span></span>
-            </button>
-          </li>
-        </ul>
+        <div class="pf-pair">
+          <article class="pf-co" data-co="aryon">
+            <div class="pf-face"><div class="pf-mark"><img class="aryon" src="assets/logo-aryon.png" alt="Aryon" width="527" height="184" loading="lazy"></div></div>
+            <div class="pf-text">
+              <p class="pf-tag">Cloud security</p>
+              <h3 class="pf-line">Stops risky resources before they reach production</h3>
+              <p class="pf-body">Aryon enforces your cloud security policies at deployment, without touching or disrupting existing production environments.</p>
+              <button class="pf-more" type="button" data-company="aryon" aria-haspopup="dialog" aria-label="Aryon: read more">Read more &rarr;</button>
+            </div>
+          </article>
+          <article class="pf-co" data-co="predict">
+            <div class="pf-face"><div class="pf-mark"><img class="predict" src="assets/logo-predict.png" alt="Predict" width="541" height="132" loading="lazy"></div></div>
+            <div class="pf-text">
+              <p class="pf-tag">Insider risk</p>
+              <h3 class="pf-line">Protects how people use AI, data and tools</h3>
+              <p class="pf-body">An AI-native Insider Risk platform. It reads live activity, model behavior and intent, and flags and mitigates risks from the endpoint.</p>
+              <button class="pf-more" type="button" data-company="predict" aria-haspopup="dialog" aria-label="Predict: read more">Read more &rarr;</button>
+            </div>
+          </article>
+          <article class="pf-co" data-co="gin">
+            <div class="pf-face"><div class="pf-mark"><img class="gin" src="assets/logo-gin.svg?v=2" alt="Gin" width="559" height="354" loading="lazy"></div></div>
+            <div class="pf-text">
+              <p class="pf-tag">Infrastructure security</p>
+              <h3 class="pf-line">Autonomous Exposure Management</h3>
+              <p class="pf-body">Gin mitigates exposures in minutes with remediations, configuration changes and network controls from the tools you already own.</p>
+              <button class="pf-more" type="button" data-company="gin" aria-haspopup="dialog" aria-label="Gin: read more">Read more &rarr;</button>
+            </div>
+          </article>
+        </div>
+        <div class="pf-names">
+          <button type="button">Aryon</button><button type="button">Predict</button><button type="button">Gin</button>
+        </div>
+      </div>
       </div>
     </section>
 
@@ -288,9 +313,8 @@
         <div class="about-copy">
           <p class="eyebrow eyebrow-left">About Viola</p>
           <h2 id="about-h" class="h-spaced">Viola Ventures</h2>
-          <p>Viola Ventures is an early-stage fund committed to building global category leaders from Israel. Founded in 2000, Viola Ventures has backed 200+ technology companies, among them some of Israel’s leading startups such as ironSource (acquired by Unity), Redis, Lightricks, Immunai, and Pagaya.</p>
-          <p>With over $1.5B AUM, the fund invests from the inception stage, with a focus on Cyber, FinTech, Vertical AI, Infrastructure, and defense.</p>
-          <p>Viola Ventures is part of Viola Group, Israel’s leading tech investment platform, managing over $7B AUM.</p>
+          <p>Viola Ventures is an early-stage Israeli VC fund founded in 2000, with over $1.5B in AUM and 200+ investments, including CardinalOps (acquired by Cribl), PlainID (acquired by Entrust), and One Layer.</p>
+          <p>The fund backs global category leaders from inception, focusing on Cyber, FinTech, Vertical AI, Infrastructure, and Defense. It is part of Viola Group, Israel’s leading tech investment platform, managing over $7B in AUM.</p>
         </div>
         <ul class="stats">
           <li><span class="stat-num" data-count="200" data-prefix="" data-suffix="+" data-decimals="0">200+</span><span class="stat-label">Companies</span></li>
@@ -300,26 +324,22 @@
       </div>
     </section>
 
-    <!-- ============ Contact band ============ -->
-    <section class="contact-band-wrap reveal" aria-label="Contact">
-      <div class="container">
-        <div class="contact-band">
-          <div class="cb-left">
-            <p>Have questions?<br>We’re here to help.</p>
-            <a class="pill pill-dark" href="mailto:meravm@viola-group.com?subject=Question%20About%20the%20Cyber%20Tour">Contact Us <svg class="arrow" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h9M7.5 3L11.5 7l-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-          </div>
-          <div class="cb-right">
-            <ul class="social" aria-label="Social media">
+    <!-- ============ Footer: one quiet line ============ -->
+    <section class="cta reveal" aria-label="Contact">
+      <div class="foot-line">
+        <img class="foot-logo" src="assets/logo-viola-horizontal.png" alt="Viola Ventures" width="714" height="240" loading="lazy">
+        <p class="foot-ask">Have questions? <a href="mailto:meravm@viola-group.com?subject=Question%20About%20the%20Cyber%20Tour">Contact us <span aria-hidden="true">&rarr;</span></a></p>
+          <div class="cta-links">
+            <ul class="cta-social" aria-label="Social media">
+              <li><a href="https://www.facebook.com/violagroupIL" target="_blank" rel="noopener" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-8h3l.5-3.5H14V8.3c0-1 .4-1.8 1.9-1.8h1.7V3.4C17.2 3.3 16.1 3 14.9 3 12.4 3 10.5 4.5 10.5 7.7v2.8H7.5V14h3v8z" fill="currentColor"/></svg></a></li>
               <li><a href="https://www.instagram.com/violagrouptech/" target="_blank" rel="noopener" aria-label="Instagram">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg></a></li>
               <li><a href="https://www.linkedin.com/company/violaventures/posts/" target="_blank" rel="noopener" aria-label="LinkedIn">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="currentColor"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13c0-2 1.2-3 2.8-3S17 11 17 13v4" fill="none" stroke="var(--mint)" stroke-width="2" stroke-linecap="round"/></svg></a></li>
-              <li><a href="https://www.facebook.com/violagroupIL" target="_blank" rel="noopener" aria-label="Facebook">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 22v-8h3l.5-3.5H14V8.3c0-1 .4-1.8 1.9-1.8h1.7V3.4C17.2 3.3 16.1 3 14.9 3 12.4 3 10.5 4.5 10.5 7.7v2.8H7.5V14h3v8z" fill="currentColor"/></svg></a></li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="currentColor"/><path d="M7 10v7M7 7v.01M11 17v-7M11 13c0-2 1.2-3 2.8-3S17 11 17 13v4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></a></li>
             </ul>
-            <a class="site-url" href="https://www.viola-group.com" target="_blank" rel="noopener">https://www.viola-group.com</a>
+            <a class="cta-url" href="https://www.viola-group.com" target="_blank" rel="noopener">viola-group.com</a>
           </div>
-        </div>
       </div>
     </section>
     </div>
@@ -329,12 +349,17 @@
   <dialog class="company-dialog" id="company-dialog" aria-labelledby="company-name">
     <div class="company-inner">
       <button class="close" type="button" data-close-company aria-label="Close">×</button>
-      <img class="company-logo" id="company-logo" src="" alt="" width="200" height="60">
-      <h2 id="company-name"></h2>
-      <div class="company-body" id="company-body"></div>
-      <div class="company-actions">
-        <a class="pill pill-dark pill-lg" id="company-link" href="#" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>
-        <button class="pill pill-outline pill-lg" type="button" id="company-meet">Book a 1:1 meeting</button>
+      <!-- left: the company's coloured card (same colours as in "Meet the portfolio"); right: the story -->
+      <div class="pf-face co-face"><div class="pf-mark"><img class="company-logo" id="company-logo" src="" alt="" width="200" height="60"></div></div>
+      <div class="co-story">
+        <p class="pf-tag" id="company-tag"></p>
+        <p class="co-line" id="company-line"></p>
+        <h2 id="company-name"></h2>
+        <div class="company-body" id="company-body"></div>
+        <div class="company-actions">
+          <a class="pill pill-dark pill-lg" id="company-link" href="#" target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>
+          <button class="pill pill-outline pill-lg" type="button" id="company-meet">Book a 1:1 meeting</button>
+        </div>
       </div>
     </div>
   </dialog>
@@ -409,6 +434,6 @@
     </div>
   </dialog>
 
-  <script src="script.js?v=49"></script>
+  <script src="script.js?v=63"></script>
 </body>
 </html>

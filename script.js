@@ -66,8 +66,13 @@
     });
     const ag = $('#agenda'); if (ag) ag.dataset.stop = stop;
   };
-  selectStop('dallas');
+  selectStop(''); // all four cards start the same size
   const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const row = $('.stops');
+  if (row) { // back to equal cards when the mouse or the keyboard focus leaves the row
+    if (canHover) row.addEventListener('pointerleave', () => selectStop(''));
+    row.addEventListener('focusout', (e) => { if (!row.contains(e.relatedTarget) && !(canHover && row.matches(':hover'))) selectStop(''); });
+  }
   stops.forEach((card) => { // a card opens on hover (mouse), tap or keyboard focus
     const open = () => selectStop(card.dataset.stop);
     card.addEventListener('click', open);
@@ -240,7 +245,7 @@
   }
 
   /* ---------- Dotted globe turned to the US ---------- */
-  // Rough outlines as [longitude, latitude]. The land is sampled once as dots on the sphere, then redrawn as the globe sways.
+  // Rough outlines as [longitude, latitude]. The land is sampled once as dots on the sphere, then drawn on the globe.
   (() => {
     const canvas = $('.globe');
     const ctx = canvas && canvas.getContext('2d');
@@ -286,9 +291,24 @@
     // name, longitude, latitude, label offset and side (the offsets keep the three Texas names apart)
     const cities = [['Dallas', -96.8, 32.78, 0, -12, 'center'], ['Austin', -97.74, 30.27, -10, 5, 'right'], ['Houston', -95.37, 29.76, 10, 14, 'left'], ['New York', -74.01, 40.71, 0, 24, 'center']];
 
-    const ZOOM = 1.75; // the map is drawn this much larger than the ball and trimmed to it: a closer look
+    const ZOOM = 2.25; // the map is drawn this much larger than the ball and trimmed to it: a closer look
+    // each city name is drawn once as a small picture: moving a picture is smooth, while live text jumps from pixel to pixel
+    const names = new Map();
+    const nameImage = (name) => {
+      if (!names.has(name)) {
+        const img = document.createElement('canvas'), g = img.getContext('2d');
+        const font = '700 13px Inter, system-ui, sans-serif';
+        g.font = font;
+        const width = Math.ceil(g.measureText(name).width) + 8, dpr = Math.min(2, devicePixelRatio || 1);
+        img.width = width * dpr; img.height = 22 * dpr;
+        g.scale(dpr, dpr); g.font = font; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.fillStyle = '#141414';
+        g.strokeText(name, 4, 16); g.fillText(name, 4, 16);
+        names.set(name, { img, width });
+      }
+      return names.get(name);
+    };
     const HOME = -96 * rad, TILT = 35 * rad, sinT = Math.sin(TILT), cosT = Math.cos(TILT); // over the US
-    let w = 0, h = 0, R = 0, cx = 0, cy = 0, lon0 = HOME, raf = 0, t = 0, last = 0;
+    let w = 0, h = 0, R = 0, cx = 0, cy = 0, lon0 = HOME;
     const size = () => {
       w = canvas.clientWidth; h = canvas.clientHeight;
       const dpr = Math.min(2, devicePixelRatio || 1);
@@ -322,8 +342,6 @@
         ctx.fill();
       });
       ctx.restore();
-      ctx.font = '700 13px Inter, system-ui, sans-serif';
-      ctx.lineJoin = 'round';
       // on a small globe the three Texas cities are too close to name one by one
       const small = m < 220;
       // only places on the near side and inside the ball are marked
@@ -332,8 +350,9 @@
         return z > .1 && Math.hypot(x - cx, y - cy) < R - 8 ? [x, y] : null;
       };
       const label = (name, x, y, align) => {
-        ctx.textAlign = align; ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.fillStyle = '#141414';
-        ctx.strokeText(name, x, y); ctx.fillText(name, x, y);
+        const { img, width } = nameImage(name);
+        const left = align === 'center' ? x - width / 2 : align === 'right' ? x - width + 4 : x - 4;
+        ctx.drawImage(img, left, y - 16, width, 22);
       };
       for (const [name, lon, lat, dx, dy, align] of cities) {
         const at = spot(lon, lat);
@@ -349,18 +368,20 @@
 
     new ResizeObserver(size).observe(canvas);
     addEventListener('themechange', draw);
-    if (document.fonts) document.fonts.ready.then(draw);
-    // a slow sway to each side; it only runs while on screen
-    const frame = (now) => {
-      t += last ? Math.min(100, now - last) : 0; last = now;
-      lon0 = HOME + 7 * rad * Math.sin(t / 3200);
-      draw();
-      raf = requestAnimationFrame(frame);
-    };
-    new IntersectionObserver(([en]) => {
-      if (en.isIntersecting) { if (!raf && !reduceMotion) { last = 0; raf = requestAnimationFrame(frame); } return; }
-      cancelAnimationFrame(raf); raf = 0;
-    }).observe(canvas);
+    if (document.fonts) document.fonts.ready.then(() => { names.clear(); draw(); });
+    // the globe stands still: it is only redrawn when its size, colours or font change
+  })();
+
+  /* ---------- The four points fade in as you scroll down to them and back out as you scroll up again ---------- */
+  (() => {
+    const points = $$('.tour-map .places li');
+    if (!('IntersectionObserver' in window) || reduceMotion) { points.forEach((li) => li.classList.add('flow-in')); return; }
+    // only the bottom edge counts (the top is stretched far up), so a bubble you have scrolled past stays;
+    // the line sits a little above the bottom of the screen, so the fade is visible both ways
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => en.target.classList.toggle('flow-in', en.intersectionRatio >= .49));
+    }, { threshold: [0, .5], rootMargin: '100000px 0px -15% 0px' });
+    points.forEach((li) => io.observe(li));
   })();
 
   /* ---------- Reveal on scroll ---------- */
@@ -407,16 +428,75 @@
     statEls.forEach((el) => { el.dataset.done = '1'; fmt(el, +el.dataset.count); });
   }, true);
 
+  /* ---------- Meet the portfolio: the screen stays put while scrolling hands over from company to company ---------- */
+  (() => {
+    const sec = $('#portfolio');
+    const track = sec && $('.pf-track', sec), stage = sec && $('.pf-stage', sec);
+    if (!track || !stage) return;
+    const pair = $('.pf-pair', stage);
+    const companies = $$('.pf-co', sec), names = $$('.pf-names button', sec);
+    const parts = companies.map((c) => [$('.pf-face', c), $('.pf-mark', c), $('.pf-text', c)]);
+    const clamp = (v) => Math.min(1, Math.max(0, v));
+    const steps = companies.length - 1;
+    let pinned = false, top = 0, travel = 0, at = 0;
+
+    const draw = () => {
+      if (!pinned) return;
+      const pos = clamp((top - track.getBoundingClientRect().top) / travel) * steps; // 0 = first company
+      const i = Math.min(steps - 1, Math.floor(pos));
+      const t = clamp((pos - i - .25) / .5); // each company rests for a while, then hands over to the next
+      at = i + t * t * (3 - 2 * t);
+      parts.forEach(([face, mark, text], n) => {
+        const d = n - at, show = clamp(1 - Math.abs(d) * 1.8), current = Math.round(at) === n;
+        face.style.opacity = clamp(at - n + 1); // each colour fades in over the one before
+        [[mark, 90], [text, 55]].forEach(([el, far]) => {
+          el.style.opacity = show;
+          el.style.transform = reduceMotion ? '' : `translateY(${d * far}px)`;
+        });
+        companies[n].classList.toggle('on', current);
+        names[n].setAttribute('aria-current', String(current));
+      });
+    };
+
+    const layout = () => {
+      sec.classList.add('pinned');
+      const headH = header.offsetHeight, room = innerHeight - headH, h = stage.offsetHeight;
+      // the cards and the names under them must fit below the header; the title above them may scroll away
+      pinned = h - pair.offsetTop + 8 <= room;
+      sec.classList.toggle('pinned', pinned);
+      if (!pinned) {
+        track.style.height = stage.style.top = '';
+        parts.flat().forEach((el) => { el.style.opacity = el.style.transform = ''; });
+        return;
+      }
+      top = h <= room ? headH + (room - h) / 2 : innerHeight - h - 8;
+      travel = Math.round(innerHeight * .7) * steps;
+      stage.style.top = `${Math.round(top)}px`;
+      track.style.height = `${h + travel}px`;
+      draw();
+    };
+
+    const goTo = (n) => scrollTo({ top: track.getBoundingClientRect().top + scrollY - top + travel * n / steps, behavior: reduceMotion ? 'auto' : 'smooth' });
+    names.forEach((b, n) => b.addEventListener('click', () => goTo(n)));
+    // the keyboard reaching a company that is faded out brings it into view
+    companies.forEach((c, n) => c.addEventListener('focusin', () => { if (pinned && Math.round(at) !== n) goTo(n); }));
+    addEventListener('scroll', draw, { passive: true });
+    addEventListener('resize', layout);
+    addEventListener('load', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
+  })();
+
   /* ---------- Interactive hero background ---------- */
   // Pointer (or touch) position eases toward the target each frame, driving the
-  // gradient angle, blob parallax and the soft light that follows the cursor.
+  // gradient angle and the coloured blobs; the middle one follows the cursor.
   const hero = $('.hero');
   if (hero && !reduceMotion) {
-    const cur = { x: .7, y: .25 }, tgt = { x: .7, y: .25 };
+    const cur = { x: .5, y: .5 }, tgt = { x: .5, y: .5 };
     let raf = 0, visible = true;
     const frame = () => {
-      cur.x += (tgt.x - cur.x) * .07;
-      cur.y += (tgt.y - cur.y) * .07;
+      cur.x += (tgt.x - cur.x) * .09;
+      cur.y += (tgt.y - cur.y) * .09;
       hero.style.setProperty('--mx', (cur.x * 100).toFixed(2) + '%');
       hero.style.setProperty('--my', (cur.y * 100).toFixed(2) + '%');
       hero.style.setProperty('--px', ((cur.x - .5) * 2).toFixed(3));
@@ -434,7 +514,7 @@
     };
     hero.addEventListener('pointermove', aim, { passive: true });
     hero.addEventListener('pointerdown', aim, { passive: true });
-    hero.addEventListener('pointerleave', () => { tgt.x = .7; tgt.y = .25; kick(); });
+    hero.addEventListener('pointerleave', () => { tgt.x = .5; tgt.y = .5; kick(); });
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) kick(); }).observe(hero);
   }
 
@@ -446,10 +526,10 @@
     ['.hero', '#f9a29f', '#9bdcc6'],
     ['.about-tour', '#f8d2cf', '#dff3f2'],
     ['.tour-map', '#ffffff', '#ffffff'],
-    ['#agenda', '#f9dcd9', '#bdeacb'],
-    ['#portfolio', '#f3b9b5', '#a3dfb2'],
-    ['.team', '#f8d4d1', '#e2f4e8'],
-    ['.last-screen', '#fae1de', '#f2faf2'],
+    ['#agenda', '#ffffff', '#ffffff'], // from the second screen to the end the page stays white
+    ['#portfolio', '#ffffff', '#ffffff'],
+    ['.team', '#ffffff', '#ffffff'],
+    ['.last-screen', '#ffffff', '#ffffff'],
   ].map(([sel, red, green]) => ({ el: $(sel), red: hex(red), green: hex(green) })).filter((s) => s.el);
 
   let centers = [];
@@ -610,11 +690,26 @@
     cBody.replaceChildren(...c.text.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
     cLink.hidden = !c.url;
     if (c.url) { cLink.href = c.url; cLink.setAttribute('aria-label', `Visit ${c.name} website (opens in a new tab)`); }
-    cDialog.querySelector('.company-inner').scrollTop = 0;
+    // the small label and headline are the ones on the company's card, so they are written only once
+    const card = $(`.pf-co[data-co="${key}"]`);
+    $('#company-tag').textContent = card ? $('.pf-tag', card).textContent : '';
+    $('#company-line').textContent = card ? $('.pf-line', card).textContent : '';
     if (typeof cDialog.showModal === 'function') cDialog.showModal(); else cDialog.setAttribute('open', '');
+    $$('.company-inner, .co-story', cDialog).forEach((el) => { el.scrollTop = 0; });
   };
 
   $$('[data-company]').forEach((btn) => btn.addEventListener('click', () => openCompany(btn.dataset.company, btn)));
+  // a click anywhere on a company's text card does the same as its "Read more"
+  $$('.pf-text').forEach((card) => card.addEventListener('click', (e) => { if (!e.target.closest('button')) $('.pf-more', card).click(); }));
+
+  /* ---------- Text can be selected and copied anywhere: dragging across words is not a click ---------- */
+  let pressAt = null;
+  addEventListener('pointerdown', (e) => { pressAt = [e.clientX, e.clientY]; }, true);
+  addEventListener('click', (e) => {
+    if (!pressAt || !e.detail) return; // the keyboard's clicks are left alone
+    const dragged = Math.hypot(e.clientX - pressAt[0], e.clientY - pressAt[1]) > 5;
+    if (dragged && String(getSelection()).trim()) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
   $$('[data-close-company]').forEach((b) => b.addEventListener('click', () => cDialog.close()));
   cDialog.addEventListener('click', (e) => { if (e.target === cDialog) cDialog.close(); });
   cDialog.addEventListener('close', () => { if (cOpener && !dialog.open) cOpener.focus(); });

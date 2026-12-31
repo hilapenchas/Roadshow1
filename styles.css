@@ -677,7 +677,7 @@ html { scroll-padding-top: 0; }
 /* "Agenda / Join us" sits top-left above the cities; on the right, a short note about the events */
 .agenda-head { align-self: end; text-align: left; }
 .agenda-head .h-xl { margin-top: 10px; }
-.agenda-intro { align-self: end; margin: 0 0 calc(var(--agenda-rowgap) * -1 + 12px); /* drops the note into the row gap so its last line sits just above the line over the cities */ text-align: left; font-size: clamp(1.12rem, calc(1.485 * var(--vw)), 1.32rem); line-height: 1.55; color: var(--ink-soft); max-width: 46rem; }
+.agenda-intro { align-self: end; margin: 0 0 calc(var(--agenda-rowgap) * -1 + 12px); /* drops the note into the row gap so its last line sits just above the line over the cities */ text-align: left; color: var(--ink-soft); max-width: 46rem; }
 .agenda-grid { --agenda-rowgap: clamp(20px, 4vh, 44px); row-gap: var(--agenda-rowgap); }
 .agenda-grid > .panels { margin-top: 12px; } /* keeps the Morning / Evening label clear of the note above it */
 @media (max-width: 720px) {
@@ -849,7 +849,7 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 /* the heading is centred, like on the screens before it */
 .agenda-top { display: flex; flex-direction: column; align-items: center; margin-bottom: clamp(16px, 3.5vh, 40px); }
 .agenda-top .eyebrow { margin-bottom: 0; }
-.agenda-top .agenda-intro { align-self: center; margin: clamp(8px, 1.8vh, 18px) 0 0; max-width: 48rem; text-align: center; font-size: 1rem; line-height: 1.5; color: #6b6b6b; text-wrap: balance; }
+.agenda-top .agenda-intro { align-self: center; margin: clamp(8px, 1.8vh, 18px) 0 0; max-width: 48rem; text-align: center; text-wrap: balance; }
 .agenda-words { display: flex; flex-direction: column; align-items: center; }
 /* the meeting link is always in the card's top right corner; narrow windows put it above the heading */
 .agenda-top .meet-link { order: -1; align-self: flex-end; margin: 0 0 14px; font-size: .85rem; }
@@ -886,7 +886,6 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 .stop:not(.is-open) .stop-events, .stop.is-open .stop-when, .stop.is-open .stop-more { display: none; }
 .agenda .meet-link { margin-top: clamp(14px, 2.6vh, 28px); }
 @media (max-width: 760px) { /* phone: the cards stack */
-  .agenda-top .agenda-intro { font-size: 1rem; }
   .stops { flex-direction: column; height: auto; gap: 8px; }
   .stop, .stop.is-open { flex: none; }
   .stop-date { padding: .45rem 1rem .2rem; }
@@ -911,7 +910,7 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
 
 /* "About the tour" sits on the same kind of card, the same width as the Agenda's */
 .about-tour { padding-inline: 0; }
-.about-tour .about-copy-tour { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 780px; min-height: clamp(200px, 30vh, 290px); justify-content: center; align-items: center; padding: clamp(20px, 3.5vh, 36px) clamp(18px, 3vw, 44px); background: #fff; border-radius: clamp(18px, 2vw, 30px); }
+.about-tour .about-copy-tour { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 780px; min-height: clamp(200px, 30vh, 290px); justify-content: center; align-items: center; padding: clamp(20px, 3.5vh, 36px) clamp(18px, 3vw, 44px); } /* no card: the text sits straight on the page background */
 .about-tour .about-copy-tour .eyebrow, .about-tour .about-copy-tour .lead, .about-tour .about-copy-tour .lead strong { color: var(--ink); }
 .about-tour .type-caret { background: var(--ink); }
 /* the white card starts right where the first screen ends */
@@ -949,14 +948,15 @@ img[src$="logo-aryon.png"] { transform: scale(.82); }
   .places { gap: 18px; }
 }
 
-/* A shorter navigation bar: smaller logo, less space around it */
-:root { --hh: clamp(64px, 6vw, 84px); }
-.logo img { height: clamp(36px, 3.6vw, 52px); }
-.header-inner { padding-block: 12px; }
+/* A compact navigation bar with little space around the logo */
+:root { --hh: clamp(74px, 6.8vw, 96px); }
+.logo img { height: clamp(48px, 4.8vw, 70px); }
+@media (max-width: 600px) { .logo img { height: 43px; } } /* a little smaller on phones, to leave room above the title */
+.header-inner { padding-block: 10px; }
 .site-header.scrolled .header-inner { padding-block: 8px; }
 @media (max-height: 700px) and (min-aspect-ratio: 1/1) {
-  :root { --hh: 52px; }
-  .logo img { height: 34px; }
+  :root { --hh: 60px; }
+  .logo img { height: 44px; }
   .header-inner, .site-header.scrolled .header-inner { padding-block: 6px; }
 }
 
@@ -1097,7 +1097,7 @@ html.theme-green .person-photo { background: #cdeee2; color: #0f5c4b; }
 
 /* Globe screen: each point is one sentence, its first word in bold */
 .places p { margin-top: clamp(10px, 2vh, 20px); min-height: 4.5em; color: #444; font-size: clamp(1rem, 1.9vh, 1.1rem); }
-.places p strong { font-weight: 700; color: var(--ink); }
+.places p strong { display: block; margin-bottom: .35em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--ink); } /* the keyword sits on its own line, in capitals */
 @media (max-width: 600px) { .places p { min-height: 4.5em; font-size: .95rem; } }
 
 /* Register button, minimal: just a small icon and the word, no filled shape */
@@ -1127,3 +1127,371 @@ html.theme-green .ev-reg { color: #17715e; }
 
 /* Phones: form fields stay at 16px, so the browser does not zoom in when one is tapped */
 @media (max-width: 760px) { .contact-form input, .contact-form select, .contact-form textarea { font-size: 16px; } }
+
+/* "Add to calendar" sits in the same row as the two city buttons; on narrow screens it wraps below them */
+.hero-actions { align-items: center; }
+.hero-actions .cal-link { flex: none; margin-left: 8px; white-space: nowrap; }
+@media (min-width: 961px) { .hero .hero-copy .hero-actions { flex-wrap: nowrap; max-width: none; width: max-content; gap: 10px; } .hero .hero-actions .pill { padding-inline: 1.15em; white-space: nowrap; } }
+@media (max-width: 600px) { .hero-actions .cal-link { margin: 6px 0 0; } }
+
+/* "Our partners" strip along the bottom of the first screen: the names drift sideways without stopping */
+.partners { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(12px, 3vh, 34px); display: flex; align-items: center; gap: clamp(16px, 3vw, 44px); padding-inline: clamp(20px, 4.7vw, 67px); animation: intro-reveal .6s ease backwards; }
+html.intro-on .partners { animation-play-state: paused; }
+.partners-label { flex: none; margin: 0; font-size: .78rem; font-weight: 600; text-transform: uppercase; color: rgba(20, 20, 20, .66); }
+.partners-view { flex: 1; min-width: 0; overflow: hidden; container-type: inline-size;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.partners-track { display: flex; width: max-content; animation: partners-move 16s linear infinite; }
+.partners-track:hover { animation-play-state: paused; }
+.partners-group { display: flex; flex: none; align-items: center; justify-content: space-around; min-width: 100cqw; margin: 0; padding: 0; list-style: none; }
+.partners-group li { padding-inline: clamp(18px, 2.6vw, 40px); font-family: var(--font-wide); font-size: clamp(1.05rem, 1.5vw, 1.3rem); font-weight: 800; line-height: 2; color: var(--ink); opacity: .72; white-space: nowrap; }
+.partners-group li { display: flex; align-items: center; height: 58px; opacity: .85; }
+.partners-group img { display: block; width: auto; mix-blend-mode: multiply; }
+/* each logo is sized by eye so they look equally big, and drawn in black and grey */
+.partners-group .p-millennium { height: 40px; mix-blend-mode: normal; filter: grayscale(1) invert(1); } /* a white logo, turned dark */
+.partners-group .p-runtime { height: 56px; filter: brightness(0); }
+.partners-group .p-hubscale { height: 34px; }
+.partners-group .p-austin { height: 46px; mix-blend-mode: normal; filter: grayscale(1) brightness(.55); }
+.partners-group .p-cybrsec { height: 54px; mix-blend-mode: normal; filter: grayscale(1); }
+.partners-group .p-evolution { height: 34px; filter: grayscale(1) brightness(.6); }
+@media (max-width: 600px), (max-height: 700px) and (min-aspect-ratio: 1/1) { .partners-group li { zoom: .75; } }
+@keyframes partners-move { to { transform: translateX(-50%); } }
+@media (max-width: 600px) { .partners { flex-direction: column; gap: 4px; padding-inline: 0; bottom: 12px; } .partners-view { flex: none; width: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .partners { animation: none; }
+  .partners-view { -webkit-mask-image: none; mask-image: none; }
+  .partners-track { width: auto; animation: none; }
+  .partners-group { flex: 1; flex-wrap: wrap; min-width: 0; }
+  .partners-group[aria-hidden="true"] { display: none; }
+}
+
+/* Phones: every city card starts closed, so it says that a tap shows its events */
+@media (max-width: 760px) {
+  .stop:not(.is-open) .stop-more { display: block; grid-column: 2; margin: 2px 0 0; font-size: .8rem; }
+  .stop:not(.is-open) .stop-art { grid-row: span 3; }
+}
+
+/* While the shape animation is off, the stacked (narrow) layout needs no second row for it */
+@media (max-width: 960px) { .hero { grid-template-rows: auto; } }
+
+/* Portfolio text on a computer: three fixed lines, and the longest one ends at the right edge of the Gin card */
+@media (min-width: 961px) { .portfolio .sub { justify-self: end; width: max-content; max-width: 100%; } }
+@media (max-width: 960px) { .portfolio .sub br { display: none; } }
+
+/* ===== End of the page: a rounded banner, then a footer with columns ===== */
+.last-screen { min-height: 0; justify-content: flex-start; padding-bottom: 0; }
+.cta { padding-inline: clamp(14px, 5vw, 72px); margin-top: clamp(28px, 4vw, 56px); }
+.cta-banner {
+  --deep: #c22f42; --mid: #e4525e; --glow: #ffc49a;
+  position: relative; isolation: isolate; overflow: hidden;
+  max-width: 1200px; margin-inline: auto; padding: clamp(20px, 2.6vw, 32px) clamp(24px, 3.4vw, 44px); border-radius: clamp(18px, 2vw, 26px);
+  display: flex; align-items: center; justify-content: center; gap: clamp(24px, 4.5vw, 60px); text-align: center; color: #fff;
+  background:
+    var(--mid);
+}
+html.theme-green .cta-banner { --deep: #0d6470; --mid: #1f8f7f; --glow: #b9e79a; }
+/* two large soft circles whose edges make the flowing curves */
+.cta-banner::before, .cta-banner::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; aspect-ratio: 1; pointer-events: none; }
+.cta-banner::before { width: 96%; left: 7%; top: -128%; background: linear-gradient(200deg, var(--mid) 30%, var(--deep) 82%); filter: blur(9px); }
+.cta-banner::after { width: 62%; right: -8%; top: 62%; background: linear-gradient(20deg, transparent 45%, var(--mid) 75%, var(--deep)); opacity: .7; filter: blur(9px); }
+.cta-banner h2 { font-weight: 400; font-size: clamp(1.25rem, 2vw, 1.7rem); line-height: 1.2; letter-spacing: -.035em; }
+.cta-btn { display: inline-flex; align-items: center; gap: 10px; flex: none; padding: .75em 1.35em; font-size: .9rem; border-radius: var(--radius-pill); background: #fff; color: var(--ink); font-weight: 600; text-decoration: none; transition: transform .25s var(--ease), box-shadow .25s; }
+.cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, .2); }
+.cta-btn svg { width: .9em; height: .9em; }
+@media (max-width: 560px) { .cta-banner { flex-direction: column; gap: 16px; text-align: center; } }
+/* the colours inside the banner drift slowly, like the background of the first screen */
+.cta-glow { position: absolute; z-index: -1; top: 50%; width: 40%; margin-top: -20%; aspect-ratio: 1; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); animation: cta-drift var(--t) ease-in-out infinite alternate; }
+.cta-glow.g1 { left: -18%; --dx: 75%; --dy: 8%; --t: 7s; }
+.cta-glow.g2 { right: -18%; --dx: -80%; --dy: -8%; --t: 9s; }
+.cta-banner::before { animation: cta-sweep 11s ease-in-out infinite alternate; }
+.cta-banner::after { animation: cta-rise 8s ease-in-out infinite alternate; }
+@keyframes cta-drift { to { transform: translate3d(var(--dx), var(--dy), 0) scale(1.35); } }
+@keyframes cta-sweep { to { transform: translate3d(-22%, 3%, 0) scale(1.08); } }
+@keyframes cta-rise { to { transform: translate3d(-55%, -30%, 0) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .cta-glow, .cta-banner::before, .cta-banner::after { animation: none; } }
+.cta-action { display: flex; flex: none; flex-direction: column; align-items: center; gap: 8px; }
+.cta-url { color: #fff; font-size: .82rem; text-decoration: underline; text-underline-offset: 3px; }
+.cta { margin-bottom: clamp(20px, 3vw, 40px); }
+.cta-links { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+.cta-social { display: flex; gap: 10px; }
+.cta-social a { display: block; width: 19px; height: 19px; color: #fff; transition: transform .25s var(--ease); }
+.cta-social a:hover { transform: translateY(-3px); }
+.cta-social svg { width: 100%; height: 100%; }
+
+/* ===== First screen: title on the left, explanation and buttons on the right ===== */
+@media (min-width: 961px) {
+  .hero .hero-copy { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; column-gap: clamp(32px, 5vw, 96px); width: 100%; padding-inline: clamp(20px, 4.7vw, 67px); }
+  .hero .hero-copy h1 { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  .hero .hero-copy p { grid-column: 2; grid-row: 1; margin-top: 0; }
+  .hero .hero-copy .hero-actions { grid-column: 2; grid-row: 2; flex-wrap: wrap; width: auto; max-width: 40.25rem; }
+}
+/* the partner logos move from left to right */
+.partners-track { animation-direction: reverse; }
+
+/* the first screen moves like the closing banner: quicker, with a much wider drift */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .blob { animation: cta-drift var(--t) ease-in-out infinite alternate; filter: blur(55px); opacity: .9; }
+  .hero .b1 { --t: 7s; --dx: 42vw; --dy: 22vw; }
+  .hero .b2 { --t: 9s; --dx: -46vw; --dy: -14vw; }
+  .hero .b3 { --t: 8s; --dx: 30vw; --dy: -22vw; }
+  .hero .b4 { --t: 6s; --dx: -40vw; --dy: 20vw; }
+}
+
+/* About us: numbers close to the text above and the card below */
+.last-screen { gap: 0; }
+.last-screen .about-viola .about-grid { row-gap: 0; }
+.last-screen .about-viola .stats { margin-top: 14px; }
+.last-screen .cta { margin-top: 20px; }
+
+/* section titles, smaller than before; the title on the first screen is not affected */
+main section:not(.hero) h2:is(.h-xl, .h-spaced) { font-size: clamp(1.5rem, 2.5vw, 2rem); }
+
+/* About Viola: more breathing room */
+.last-screen .about-viola { padding-top: clamp(40px, 6vw, 80px); }
+.last-screen .about-viola .about-copy > p:not(.eyebrow) { margin-top: 20px; line-height: 1.65; }
+.last-screen .about-viola .stats { margin-top: 40px; }
+.last-screen .cta { margin-top: 56px; }
+
+
+/* globe sits right under its heading */
+.tour-map { min-height: 0; padding-bottom: 40px; }
+.tour-map .map-grid { flex: none; margin-top: 36px; }
+
+/* ===== Meet the portfolio: the logo on a coloured card, the story on the card beside it.
+   script.js pins the section (.pinned) and scrolling hands over from one company to the next.
+   Without that (very short window, no script) the three are simply listed. ===== */
+.portfolio .pf-pair { position: relative; grid-column: 1 / -1; width: 100%; margin: clamp(18px, 3vh, 32px) auto 0; text-align: left; }
+.pf-co { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; }
+.pf-co + .pf-co { margin-top: 20px; }
+/* each card takes its company's website colours */
+.pf-co[data-co="aryon"], .company-dialog[data-company="aryon"] { --base: #f5eef4; --a: #d3aecb; --b: #e3fd9c; --accent: #7a3a66; }
+.pf-co[data-co="predict"], .company-dialog[data-company="predict"] { --base: #f7f6f4; --a: #e4f53a; --b: #ffd9a0; --accent: #5f6600; }
+.pf-co[data-co="gin"], .company-dialog[data-company="gin"] { --base: #aabbd9; --a: #aca6e0; --b: #f5b1af; --accent: #1b0a55; }
+.pf-face { position: relative; isolation: isolate; overflow: hidden; min-height: 220px; border-radius: 28px; background-color: var(--base); }
+/* two soft patches of colour keep drifting across it */
+.pf-face::before, .pf-face::after { content: ""; position: absolute; width: 140%; aspect-ratio: 1; border-radius: 50%; animation: pf-drift var(--t) ease-in-out infinite alternate; }
+.pf-face::before { left: -5%; top: -45%; background: radial-gradient(closest-side, var(--a), transparent); --t: 5s; --dx: -55%; --dy: 55%; }
+.pf-face::after { left: -45%; top: 35%; background: radial-gradient(closest-side, var(--b), transparent); --t: 6.5s; --dx: 55%; --dy: -55%; }
+@keyframes pf-drift { to { transform: translate(var(--dx), var(--dy)) scale(1.25); } }
+.pf-mark { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; mix-blend-mode: multiply; } /* the logos' white boxes vanish into the colour */
+.pf-mark img { display: block; height: auto; }
+.pf-mark .predict { width: min(64%, 260px); }
+.pf-mark .aryon { width: min(76%, 300px); }
+.pf-mark .gin { width: min(40%, 150px); }
+.pf-text { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 18px clamp(18px, 2.6vw, 34px); border: 1px solid #e6ecea; border-radius: 28px; background: #fff; box-shadow: 0 24px 50px -34px rgba(18, 58, 79, .35); }
+.pf-tag { margin: 0; font-size: clamp(.95rem, 1.2vw, 1.1rem); font-weight: 600; text-transform: uppercase; color: var(--accent); }
+.pf-line { margin: 12px 0 0; font-size: clamp(1.15rem, 1.8vw, 1.45rem); font-weight: 400; line-height: 1.25; color: var(--ink); text-wrap: balance; }
+.pf-body { margin: 12px 0 0; font-size: clamp(.85rem, 1.2vw, .94rem); line-height: 1.55; color: #4a5054; }
+.pf-more { margin-top: 14px; padding: 0; border: 0; background: none; font: inherit; font-size: .92rem; font-weight: 500; color: var(--accent); cursor: pointer; }
+.pf-text { cursor: pointer; } /* the whole text card opens the longer story (script.js), and its words can still be selected */
+.pf-text p, .pf-text h3 { cursor: text; }
+.pf-more:focus-visible { outline: none; }
+.pf-text:has(.pf-more:focus-visible) { outline: 2px solid var(--accent); outline-offset: -3px; }
+.portfolio .pf-names { display: none; grid-column: 1 / -1; justify-content: center; gap: 8px; margin-top: 18px; }
+.pf-names button { padding: 7px 16px; border: 1px solid #d5dcda; border-radius: 999px; background: #fff; font: inherit; font-size: .85rem; color: var(--ink); cursor: pointer; transition: background .3s, color .3s, border-color .3s; }
+.pf-names button[aria-current="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+
+/* pinned: the three lie on top of each other, and script.js fades between them */
+.portfolio.pinned { display: block; min-height: 0; padding-top: var(--hh); padding-bottom: 2rem; scroll-margin-top: 0; }
+.pinned .pf-stage { position: sticky; }
+.pinned .pf-pair { height: clamp(250px, calc(100vh - var(--hh) - 300px), 21rem); height: clamp(250px, calc(100svh - var(--hh) - 300px), 21rem); }
+.pinned .pf-pair::before { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: calc(50% - 10px); border: 1px solid #e6ecea; border-radius: 28px; background: #fff; box-shadow: 0 24px 50px -34px rgba(18, 58, 79, .35); } /* the text card stays still, its words change */
+.pinned .pf-co { position: absolute; inset: 0; margin: 0; pointer-events: none; }
+.pinned .pf-co:not(.on) { -webkit-user-select: none; user-select: none; } /* copying takes only the words in view */
+.pinned .pf-co.on { pointer-events: auto; }
+.pinned .pf-face { min-height: 0; }
+.pinned .pf-text { border-color: transparent; background: none; box-shadow: none; }
+.portfolio.pinned .pf-names { display: flex; }
+@media (max-width: 540px) {
+  .pf-co { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pf-face { min-height: 120px; border-radius: 22px; }
+  .pf-text { padding: 20px; border-radius: 22px; }
+  .pf-line { font-size: 1.25rem; }
+  .pf-body { margin-top: 10px; line-height: 1.5; }
+  .pf-more { margin-top: 12px; }
+  .pf-mark .predict, .pf-mark .aryon { width: min(56%, 210px); }
+  .pf-mark .gin { width: min(26%, 88px); }
+  .pinned .pf-pair { height: 390px; }
+  .pinned .pf-co { grid-template-rows: 108px minmax(0, 1fr); }
+  .pinned .pf-face { min-height: 0; }
+  .pinned .pf-pair::before { top: 120px; left: 0; width: auto; border-radius: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .pf-face::before, .pf-face::after { animation: none; } }
+
+/* About Viola sits higher: it fills its own screen and starts just under the header */
+.last-screen { min-height: 100vh; min-height: 100svh; justify-content: flex-start; padding-top: var(--hh); }
+.last-screen .about-viola { padding-top: 32px; }
+
+
+/* no empty space after the closing banner */
+.last-screen { min-height: 0; padding-top: 0; padding-bottom: 0; }
+.last-screen .cta { margin-bottom: 24px; }
+
+
+
+/* longer headline: smaller than the old two words so it wraps neatly */
+.hero h1.h1-road .h1-top { display: block; }
+.hero h1.h1-road .h1-big { display: block; margin-top: 10px; font-size: clamp(2.2rem, 4.6vw, 4.2rem); line-height: 1.05; white-space: normal; text-wrap: balance; }
+@media (max-width: 600px) { .hero h1.h1-road .h1-top { white-space: normal; font-size: 1.15rem; line-height: 1.3; } }
+
+
+/* ===== The four points as a chat: white bubbles straight on the page, fading in on the way down ===== */
+.tour-map { position: relative; isolation: isolate; overflow-x: clip; --glow-a: #ffd6ce; --glow-b: #ffe6d4; --dot: #c22f4b; }
+html.theme-green .tour-map { --glow-a: #cfe6f8; --glow-b: #ddf4d0; --dot: #123a4f; }
+/* soft colours that fade out before every edge, so there is no card or band around the bubbles */
+.tour-map::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(38% 44% at 68% 40%, var(--glow-a), transparent), radial-gradient(40% 42% at 32% 60%, var(--glow-b), transparent); }
+.tour-map:not(:has(.globe)) { min-height: 0; padding-block: clamp(80px, 14vh, 150px); }
+.tour-map .map-grid { display: flex; flex-direction: column; align-items: stretch; gap: 8px; width: calc(100% - 32px); max-width: 35rem; margin: 0 auto; padding: 0; }
+.tour-map .places { display: contents; }
+.tour-map .places li { display: flex; flex-direction: column; align-items: flex-start; align-self: flex-start; max-width: min(22rem, 86%); text-align: left; }
+.tour-map .places li:nth-child(2) { align-self: flex-end; }
+.tour-map .place-icon { width: 26px; height: 26px; margin-bottom: 5px; border-radius: 50%; background: var(--dot); }
+.tour-map .place-icon svg { width: 54%; height: 54%; stroke: #fff; }
+.tour-map .places p { margin: 0; max-width: none; min-height: 0; padding: 10px 15px 11px; border-radius: 4px 16px 16px 16px; background: #fff; box-shadow: 0 16px 34px -22px rgba(18, 58, 79, .45), 0 1px 4px rgba(18, 58, 79, .06); font-size: .9rem; line-height: 1.4; color: #2c2c2e; text-wrap: pretty; }
+.tour-map .places p strong { display: block; margin: 0 0 2px; font-weight: 600; font-size: .9rem; letter-spacing: -.01em; text-transform: none; color: #000; }
+.tour-map .places-left li:nth-child(2) { --wait: .12s; }
+.tour-map .places-right li { --wait: .24s; }
+.tour-map .places-right li:nth-child(2) { --wait: .36s; }
+/* left bubbles come from the left and right ones from the right, and go back the same way */
+.js .tour-map .places li > * { opacity: 0; transform: translate(-28px, 14px); transition: opacity .9s cubic-bezier(.4, 0, .2, 1), transform 1.1s cubic-bezier(.22, .7, .25, 1); }
+.js .tour-map .places li:nth-child(2) > * { transform: translate(28px, 14px); }
+.js .tour-map .places li.flow-in > * { opacity: 1; transform: none; transition-delay: var(--wait, 0s); }
+@media (prefers-reduced-motion: reduce) { .js .tour-map .places li > * { opacity: 1; transform: none; transition: none; } }
+.tour-map .place-icon { display: none; } /* no icons above the bubbles */
+
+/* first screen: the colours drift faster, and the pointer pushes them around (--px / --py are set in script.js) */
+.hero .bw1 { transform: translate3d(calc(var(--px) * -20vw), calc(var(--py) * -12vw), 0); }
+.hero .bw2 { transform: translate3d(calc(var(--px) * 16vw), calc(var(--py) * 14vw), 0); }
+.hero .bw3 { transform: translate3d(calc(var(--px) * 36vw), calc(var(--py) * 24vw), 0); } /* this one follows the pointer */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .b1 { --t: 4s; }
+  .hero .b2 { --t: 5s; }
+  .hero .b3 { --t: 4.5s; }
+}
+
+/* first screen: the paragraph a bit larger */
+.hero .hero-copy p { font-size: clamp(1.15rem, calc(1rem + .55vw), 1.5rem); }
+
+/* wider bubbles: all the same width, still left and right */
+.tour-map .map-grid { max-width: 52rem; }
+.tour-map .places li { width: min(34rem, 90%); max-width: none; }
+.tour-map .places p { align-self: stretch; padding: 14px 20px 15px; }
+.tour-map .map-grid { gap: 26px; } /* more air between the bubbles */
+
+/* wide screens: the right column sits against the right margin, matching the title's margin on the left (no empty strip) */
+@media (min-width: 961px) {
+  .hero .hero-copy p, .hero .hero-copy .hero-actions { justify-self: end; width: 100%; max-width: 40.25rem; }
+  .hero .hero-copy p { text-wrap: pretty; }
+}
+/* the right column further right: narrower, and ending about where the menu ends */
+@media (min-width: 961px) {
+  .hero .hero-copy { padding-right: clamp(20px, 3vw, 46px); }
+  .hero .hero-copy p, .hero .hero-copy .hero-actions { max-width: 31rem; }
+}
+
+
+@media (min-width: 961px) { .portfolio .sub br { display: none; } .portfolio .sub { max-width: min(100%, 30rem); } } /* the lines wrap by themselves */
+
+/* Meet the portfolio is exactly as wide as the Agenda (same box as .agenda .container) */
+.portfolio .container { width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1500px; padding-inline: clamp(14px, 3.4vw, 56px); }
+
+/* The end of the page is one quiet line: logo, a way to get in touch, social links. Same edges as the Agenda. */
+.last-screen .cta { padding-inline: 0; }
+.foot-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 28px; width: calc(100% - 2 * clamp(10px, 2.2vw, 34px) - 2 * clamp(14px, 3.4vw, 56px)); max-width: calc(1500px - 2 * clamp(14px, 3.4vw, 56px)); margin-inline: auto; padding-top: 18px; border-top: 1px solid #e6ecea; color: var(--ink); }
+.foot-logo { display: block; width: auto; height: 40px; }
+.foot-ask { margin: 0; font-size: 1rem; }
+.foot-ask a { margin-left: 4px; font-weight: 500; color: #c22f4b; text-decoration: none; }
+html.theme-green .foot-ask a { color: #17715e; }
+.foot-ask a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.foot-line .cta-links { margin: 0; }
+.foot-line .cta-social { margin: 0; padding: 0; list-style: none; }
+.foot-line .cta-social a, .foot-line .cta-url { color: var(--ink); }
+@media (max-width: 760px) { .foot-line { flex-direction: column; text-align: center; } }
+
+/* The Agenda heading is laid out like Meet the portfolio: centred on narrow screens,
+   on a computer the title on the left and the explanation on the right */
+.agenda .eyebrow { color: #1f1f1f; }
+.agenda .agenda-top { flex-direction: column; align-items: center; gap: 0; margin-bottom: clamp(18px, 3vh, 32px); text-align: center; }
+.agenda .agenda-words { align-items: center; }
+.agenda .agenda-top .eyebrow, .agenda .agenda-top .h-xl { text-align: center; }
+.agenda .agenda-top .agenda-intro { align-self: center; max-width: 100%; margin: 18px 0 0; text-align: center; color: #1f1f1f; }
+@media (min-width: 861px) {
+  .agenda .agenda-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 80px); align-items: start; text-align: left; }
+  .agenda .agenda-words { display: contents; }
+  .agenda .agenda-top .eyebrow { grid-column: 1; grid-row: 1; justify-self: start; text-align: left; }
+  .agenda .agenda-top .h-xl { grid-column: 1; grid-row: 2; justify-self: start; text-align: left; }
+  .agenda .agenda-top .agenda-intro { grid-column: 2; grid-row: 2; align-self: center; justify-self: end; width: min(100%, 30rem); margin: 0; text-align: left; }
+}
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .agenda .agenda-top { margin-bottom: 10px; } }
+
+/* More air between Meet the portfolio and About us */
+.last-screen .about-viola { padding-top: clamp(96px, 10vw, 170px); }
+
+/* ===== Company pop-up, in the theme of the portfolio cards: the coloured card on the left, the story on the right ===== */
+.company-dialog[data-company] { width: min(940px, calc(100vw - 32px)); max-height: calc(100vh - 48px); max-height: calc(100svh - 48px); border-radius: 28px; background: #fff; }
+.company-dialog[data-company="gin"] { width: min(1040px, calc(100vw - 32px)); }
+.company-dialog[data-company][open] { flex-direction: column; }
+.company-dialog[data-company] .company-inner { position: static; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: minmax(0, 1fr); gap: 0; min-height: 0; padding: 0; overflow: hidden; background: #fff; }
+.company-dialog .co-face { min-height: 0; margin: 12px; border-radius: 20px; }
+.company-dialog[data-company] .company-logo { width: min(68%, 260px); height: auto; max-width: none; object-position: center; transform-origin: center; }
+.company-dialog[data-company="gin"] .company-logo { width: min(46%, 170px); }
+.company-dialog .co-story { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(28px, 3.6vw, 48px) clamp(22px, 3.2vw, 44px) 28px; }
+.co-line { margin: 10px 0 0; padding-right: 24px; font-size: clamp(1.35rem, 2vw, 1.7rem); line-height: 1.25; color: var(--ink); text-wrap: balance; }
+.company-dialog[data-company] .company-body { display: grid; column-count: 1; flex: none; gap: 12px; margin-top: 18px; }
+.company-dialog[data-company] .company-body p, .company-dialog[data-company] .company-body p:first-child { margin: 0; font-size: .98rem; font-weight: 400; line-height: 1.6; color: #4a5054; }
+.company-dialog[data-company] .company-actions { flex: none; margin-top: 22px; }
+.company-dialog .close { z-index: 2; background: #fff; border: 1px solid #e6ecea; }
+@media (max-width: 760px) {
+  .company-dialog[data-company] { max-height: calc(100svh - 24px); border-radius: 22px; }
+  .company-dialog[data-company] .company-inner { display: block; padding: 0; overflow-y: auto; }
+  .company-dialog .co-face { min-height: 130px; margin: 8px; border-radius: 16px; }
+  .company-dialog[data-company] .company-logo { width: min(52%, 180px); height: auto; }
+  .company-dialog[data-company="gin"] .company-logo { width: min(28%, 96px); }
+  .company-dialog .co-story { overflow: visible; padding: 12px 20px 20px; }
+  .co-line { padding-right: 0; font-size: 1.2rem; }
+  .company-dialog[data-company] .company-body { gap: 10px; margin-top: 12px; }
+  .company-dialog[data-company] .company-body p, .company-dialog[data-company] .company-body p:first-child { font-size: .92rem; line-height: 1.5; }
+  .company-dialog[data-company] .company-actions { margin-top: 16px; }
+}
+
+/* The meeting button sits under the date cards, so the heading stays as clean as the portfolio one */
+.agenda .stops + .meet-link { display: flex; align-items: center; width: max-content; max-width: 100%; margin: clamp(18px, 3vh, 30px) auto 0; padding: .7em 1.35em; border: 1px solid var(--ink); border-radius: 999px; font-size: .95rem; transition: background .25s var(--ease), color .25s var(--ease); }
+.agenda .stops + .meet-link:hover { border-color: var(--ink); background: var(--ink); color: #fff; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { .agenda .stops + .meet-link { margin-top: 12px; padding-block: .5em; } }
+
+/* All the words on the site can be selected and copied, the ones on buttons too */
+button { -webkit-user-select: text; user-select: text; }
+
+/* ===== One look for every title and one for every subtitle (the cover title stays large) =====
+   Section titles already share one size (.h-xl). Small labels, the text under or beside a title, and card titles follow here. */
+:root { --sub-size: 1.15rem; --sub-lh: 1.65; --card-title: 1.4rem; }
+@media (max-height: 700px) and (min-aspect-ratio: 1/1) { :root { --sub-size: 1rem; --sub-lh: 1.55; --card-title: 1.3rem; } }
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) { :root { --sub-size: 1rem; --sub-lh: 1.55; --card-title: 1.25rem; } }
+.agenda .eyebrow, .portfolio .eyebrow, .about-viola .eyebrow { color: #1f1f1f; }
+.hero .hero-copy p, .agenda .agenda-top .agenda-intro, .portfolio .container .sub, .last-screen .about-viola .about-copy > p:not(.eyebrow) { font-family: var(--font-wide); font-size: var(--sub-size); font-weight: 400; line-height: var(--sub-lh); color: #1f1f1f; }
+.stop .stop-name, .pf-co .pf-line { font-size: var(--card-title); font-weight: 400; line-height: 1.25; }
+
+/* ===== Last page: laid out like the other sections, with the three numbers on coloured cards ===== */
+.last-screen { min-height: 100vh; min-height: 100svh; padding-top: var(--hh); }
+.last-screen .about-viola { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: 24px; }
+.last-screen .about-viola .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; gap: 0; width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1500px; margin-inline: auto; padding-inline: clamp(14px, 3.4vw, 56px); text-align: center; }
+.last-screen .about-viola .about-copy { display: contents; }
+.last-screen .about-viola .about-copy .eyebrow, .last-screen .about-viola .about-copy h2 { text-align: center; }
+.last-screen .about-viola .about-copy > p:not(.eyebrow) { max-width: 34rem; margin: 16px 0 0; text-align: center; }
+.last-screen .about-viola .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 18px); justify-self: stretch; width: 100%; max-width: none; margin: clamp(22px, 5vh, 56px) 0 0; padding: 0; }
+.last-screen .about-viola .stats li { position: relative; isolation: isolate; overflow: hidden; display: block; padding: clamp(18px, 4.5vh, 48px) 6px; border: 0; border-radius: 22px; background: #fdf1f1; text-align: center; }
+html.theme-green .last-screen .about-viola .stats li { background: #eaf6ee; }
+/* a soft patch of colour drifts across each card, as on the company cards */
+.last-screen .about-viola .stats li::before { content: ""; position: absolute; z-index: -1; left: -15%; top: -70%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--tint), transparent); animation: pf-drift var(--t) ease-in-out infinite alternate; --dx: 45%; --dy: 45%; }
+.last-screen .about-viola .stats li:nth-child(1) { --tint: var(--red-a); --t: 5s; }
+.last-screen .about-viola .stats li:nth-child(2) { --tint: var(--red-b); --t: 6.5s; }
+.last-screen .about-viola .stats li:nth-child(3) { --tint: var(--red-c); --t: 5.8s; }
+@media (min-width: 861px) {
+  .last-screen .about-viola .about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 80px); justify-items: start; text-align: left; }
+  .last-screen .about-viola .about-copy .eyebrow { grid-column: 1; grid-row: 1; text-align: left; }
+  .last-screen .about-viola .about-copy h2 { grid-column: 1; grid-row: 2; text-align: left; }
+  .last-screen .about-viola .about-copy > p:not(.eyebrow) { grid-column: 2; justify-self: end; width: min(100%, 30rem); max-width: none; text-align: left; }
+  .last-screen .about-viola .about-copy h2 + p:not(.eyebrow) { grid-row: 2; margin-top: 0; }
+  .last-screen .about-viola .about-copy h2 + p + p { grid-row: 3; }
+  .last-screen .about-viola .stats { grid-column: 1 / -1; grid-row: 4; }
+}
+@media (prefers-reduced-motion: reduce) { .last-screen .about-viola .stats li::before { animation: none; } }
