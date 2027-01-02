@@ -380,8 +380,13 @@
     if (reduceMotion) { points.forEach((li) => li.classList.add('flow-in')); return; }
     const SCROLL_PER_POINT = .45; // share of the screen height to scroll for the next point: higher = slower
     let pinned = false, top = 0, pad = 0, step = 0;
+    const phone = matchMedia('(max-width: 600px)'); // phones: no holding still, each one just fades in and stays
 
     const draw = () => {
+      if (phone.matches) {
+        points.forEach((li) => { if (li.getBoundingClientRect().top <= innerHeight * .88) li.classList.add('flow-in'); });
+        return;
+      }
       if (!pinned) { // no room to hold them on screen: each one arrives as it comes up
         points.forEach((li) => li.classList.toggle('flow-in', li.getBoundingClientRect().top <= innerHeight * .75));
         return;
@@ -393,7 +398,7 @@
 
     const layout = () => {
       const headH = header.offsetHeight, room = innerHeight - headH, h = grid.offsetHeight;
-      pinned = h + 24 <= room;
+      pinned = !phone.matches && h + 24 <= room;
       sec.classList.toggle('pinned', pinned);
       if (pinned) {
         const cs = getComputedStyle(sec);

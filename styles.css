@@ -1557,3 +1557,36 @@ html.theme-green .last-screen .cta { --glow-one: #4fb9d6; --glow-two: #b5ef86; }
   .agenda .agenda-top .agenda-intro, .portfolio .container.pf-stage .sub { font-size: min(1rem, 17px); }
 }
 @media (min-width: 2100px) { .agenda .agenda-top .h-xl, .portfolio .container.pf-stage h2, #about-h { font-size: 40px !important; } } /* very wide monitors: room between title and text */
+
+/* Phone home screen: headline and text sit higher, the two city buttons drop to the bottom, and the partner logos get room under their label */
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .hero { height: auto; min-height: max(100vh, 560px); min-height: max(100svh, 560px); grid-template-rows: auto; align-content: stretch; padding-top: calc(var(--hh) + clamp(14px, 5svh, 48px)); padding-bottom: clamp(122px, 17svh, 150px); }
+  .hero .hero-copy { align-self: stretch; display: flex; flex-direction: column; }
+  .hero .hero-copy p { margin-top: clamp(14px, 2.6svh, 26px); }
+  .hero .hero-copy .hero-actions { width: 100%; margin-top: auto; padding-top: 24px; }
+  .partners { gap: 18px; }
+}
+
+/* Phone events: everything on the middle line, Register under the title (no side arrow pushing the words off centre) */
+@media (max-width: 600px) {
+  .agenda .stop .stop-events li { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 4px; text-align: center; }
+  .agenda .stop .ev-reg { position: static; translate: none; margin-top: 2px; padding: 6px 12px; }
+  .agenda .stop .ev-reg b { display: inline; }
+  /* New York holds two days, so it gets more air */
+  .agenda .stop[data-stop="new-york"] .stop-body { padding-block: 30px 22px; gap: 8px; }
+  .agenda .stop[data-stop="new-york"] .stop-events { margin-top: 20px; }
+  .agenda .stop[data-stop="new-york"] .stop-events li { padding-block: 26px; gap: 10px; }
+}
+@media (max-width: 600px) { /* the pop-ups too */
+  dialog, dialog * { text-align: center !important; }
+  dialog select { text-align-last: center; }
+  dialog button[type="submit"], dialog .pill:not([aria-label="Close"]) { justify-self: center; align-self: center; margin-inline: auto; }
+}
+@media (max-width: 600px) { dialog .company-actions { display: flex !important; flex-direction: column; align-items: center !important; justify-content: center; width: 100%; margin-inline: auto; padding-inline: 0; gap: 10px; } dialog .company-actions > * { align-self: center !important; margin-inline: auto !important; } }
+@media (max-width: 600px) { dialog .co-story { align-items: center !important; } dialog .co-story > .pf-tag { align-self: center !important; margin-inline: auto; } }
+
+/* Phone bubbles: a plain fade, no sliding */
+@media (max-width: 600px) {
+  .js .tour-map .places li > *, .js .tour-map .places li:nth-child(2) > * { transform: none; transition: opacity .9s ease; }
+  .js .tour-map .places li.flow-in > * { transition-delay: 0s; }
+}
