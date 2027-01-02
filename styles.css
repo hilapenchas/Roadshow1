@@ -1470,28 +1470,90 @@ button { -webkit-user-select: text; user-select: text; }
 .hero .hero-copy p, .agenda .agenda-top .agenda-intro, .portfolio .container .sub, .last-screen .about-viola .about-copy > p:not(.eyebrow) { font-family: var(--font-wide); font-size: var(--sub-size); font-weight: 400; line-height: var(--sub-lh); color: #1f1f1f; }
 .stop .stop-name, .pf-co .pf-line { font-size: var(--card-title); font-weight: 400; line-height: 1.25; }
 
-/* ===== Last page: laid out like the other sections, with the three numbers on coloured cards ===== */
-.last-screen { min-height: 100vh; min-height: 100svh; padding-top: var(--hh); }
-.last-screen .about-viola { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: 24px; }
-.last-screen .about-viola .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: start; gap: 0; width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1500px; margin-inline: auto; padding-inline: clamp(14px, 3.4vw, 56px); text-align: center; }
-.last-screen .about-viola .about-copy { display: contents; }
-.last-screen .about-viola .about-copy .eyebrow, .last-screen .about-viola .about-copy h2 { text-align: center; }
-.last-screen .about-viola .about-copy > p:not(.eyebrow) { max-width: 34rem; margin: 16px 0 0; text-align: center; }
-.last-screen .about-viola .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 18px); justify-self: stretch; width: 100%; max-width: none; margin: clamp(22px, 5vh, 56px) 0 0; padding: 0; }
-.last-screen .about-viola .stats li { position: relative; isolation: isolate; overflow: hidden; display: block; padding: clamp(18px, 4.5vh, 48px) 6px; border: 0; border-radius: 22px; background: #fdf1f1; text-align: center; }
-html.theme-green .last-screen .about-viola .stats li { background: #eaf6ee; }
-/* a soft patch of colour drifts across each card, as on the company cards */
-.last-screen .about-viola .stats li::before { content: ""; position: absolute; z-index: -1; left: -15%; top: -70%; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, var(--tint), transparent); animation: pf-drift var(--t) ease-in-out infinite alternate; --dx: 45%; --dy: 45%; }
-.last-screen .about-viola .stats li:nth-child(1) { --tint: var(--red-a); --t: 5s; }
-.last-screen .about-viola .stats li:nth-child(2) { --tint: var(--red-b); --t: 6.5s; }
-.last-screen .about-viola .stats li:nth-child(3) { --tint: var(--red-c); --t: 5.8s; }
+/* ===== Last page: text on the left, the three numbers as a plain list on the right ===== */
+.last-screen { min-height: 100vh; min-height: 100svh; padding-top: var(--hh); } /* fills the screen: the space sits above, the footer follows closely */
+.last-screen .about-viola { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: center; padding-block: 80px 24px; }
+.last-screen .about-viola .about-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-items: center; gap: clamp(28px, 5vh, 48px) clamp(40px, 8vw, 150px); width: calc(100% - 2 * clamp(10px, 2.2vw, 34px)); max-width: 1500px; margin-inline: auto; padding-inline: clamp(14px, 3.4vw, 56px); text-align: left; }
+.last-screen .about-viola .about-copy { max-width: none; margin: 0; }
+.last-screen .about-viola .about-copy .eyebrow, .last-screen .about-viola .about-copy h2 { text-align: left; }
+.last-screen .about-viola .about-copy > p:not(.eyebrow) { max-width: 40rem; margin: 18px 0 0; text-align: left; text-wrap: pretty; }
+.last-screen .about-viola .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: none; margin: 0; padding: 0; }
+.last-screen .about-viola .stats li { display: block; padding: 14px 0 0; border: 0; border-top: 1px solid var(--red-b); text-align: left; }
 @media (min-width: 861px) {
-  .last-screen .about-viola .about-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(28px, 5vw, 80px); justify-items: start; text-align: left; }
-  .last-screen .about-viola .about-copy .eyebrow { grid-column: 1; grid-row: 1; text-align: left; }
-  .last-screen .about-viola .about-copy h2 { grid-column: 1; grid-row: 2; text-align: left; }
-  .last-screen .about-viola .about-copy > p:not(.eyebrow) { grid-column: 2; justify-self: end; width: min(100%, 30rem); max-width: none; text-align: left; }
-  .last-screen .about-viola .about-copy h2 + p:not(.eyebrow) { grid-row: 2; margin-top: 0; }
-  .last-screen .about-viola .about-copy h2 + p + p { grid-row: 3; }
-  .last-screen .about-viola .stats { grid-column: 1 / -1; grid-row: 4; }
+  .last-screen .about-viola .about-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .last-screen .about-viola .stats { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .last-screen .about-viola .stats li { padding: clamp(14px, 3vh, 28px) 0; }
 }
-@media (prefers-reduced-motion: reduce) { .last-screen .about-viola .stats li::before { animation: none; } }
+
+/* Home screen, side by side: the text on the right is large enough to fill the height of the headline; the buttons end level with it */
+@media (min-width: 961px) {
+  .hero .hero-copy p { font-size: clamp(1.15rem, min(1.45vw, 3.2vh), 1.75rem); line-height: 1.5; }
+  .hero .hero-copy .hero-actions { align-self: end; }
+}
+
+/* The points under the home screen hold still while scrolling brings them in one at a time (script.js) */
+.tour-map.pinned { display: block; }
+.tour-map.pinned .map-grid { position: sticky; margin-block: 0; }
+.tour-map.pinned::before { display: none; }
+.tour-map.pinned .map-grid::before { content: ""; position: absolute; z-index: -1; inset: -12vh calc(50% - 50vw); pointer-events: none; background: radial-gradient(38% 44% at 68% 40%, var(--glow-a), transparent), radial-gradient(40% 42% at 32% 60%, var(--glow-b), transparent); }
+.js .tour-map.pinned .places li.flow-in > * { transition-delay: 0s; }
+
+/* The page closes on the colours of the home screen: they rise out of the white behind the footer */
+.last-screen .about-viola { padding-block: 40px 0; }
+.last-screen .cta { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: clamp(80px, 14vh, 150px) 0 clamp(22px, 3vw, 34px); background: linear-gradient(#fff, #fff) top / 100% 3px no-repeat, linear-gradient(135deg, var(--red-a) 0%, var(--red-b) 52%, var(--red-c) 100%); --glow-one: #f9737a; --glow-two: #ffbcaa; }
+html.theme-green .last-screen .cta { --glow-one: #4fb9d6; --glow-two: #b5ef86; }
+.last-screen .cta::before { content: ""; position: absolute; z-index: -1; left: -25%; bottom: -70%; width: 90%; height: 150%; pointer-events: none; background: radial-gradient(closest-side, var(--glow-two), transparent); animation: cta-drift 8s ease-in-out infinite alternate; --dx: 70%; --dy: -8%; }
+.last-screen .cta::after { content: ""; position: absolute; z-index: -1; inset: 0 0 auto 0; height: 78%; pointer-events: none; background: linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, .82) 25%, rgba(255, 255, 255, .45) 55%, rgba(255, 255, 255, .12) 82%, rgba(255, 255, 255, 0) 100%); }
+.last-screen .cta .foot-line { border-top: 0; }
+.last-screen .cta .foot-ask a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .last-screen .cta::before { animation: none; } }
+
+/* Agenda and Meet the portfolio share one heading layout: the title on one line, the explanation in the same spot beside it */
+@media (min-width: 961px) {
+  .agenda .agenda-top, .portfolio .container.pf-stage { grid-template-columns: minmax(0, 1fr) min(26rem, 36%); column-gap: clamp(24px, 4vw, 72px); }
+  .agenda .agenda-top .agenda-intro, .portfolio .container.pf-stage .sub { grid-column: 2; grid-row: 2; align-self: start; justify-self: end; width: 100%; max-width: none; margin: 0; text-align: left; }
+}
+@media (min-width: 561px) { .agenda .agenda-top .h-xl, .portfolio .container.pf-stage h2 { white-space: nowrap; } }
+@media (min-width: 360px) and (max-width: 560px) { .agenda .agenda-top .h-xl { white-space: nowrap; } }
+
+/* Narrow screens: everything sits in the middle */
+@media (max-width: 960px) {
+  main * { text-align: center !important; }
+  .hero .hero-copy h1.h1-road { justify-self: center; align-self: center; width: auto; margin-inline: auto; }
+  .hero .hero-copy p { margin-inline: auto; }
+  .hero .hero-copy .hero-actions { justify-content: center; margin-inline: auto; }
+  .agenda .agenda-top { display: flex; flex-direction: column; align-items: center; }
+  .agenda .agenda-words { display: flex; flex-direction: column; align-items: center; }
+  .agenda .agenda-top .agenda-intro { align-self: center; justify-self: center; width: auto; max-width: 34rem; margin: 18px 0 0; }
+  .portfolio .container.pf-stage { grid-template-columns: minmax(0, 1fr); }
+  .portfolio .container.pf-stage > :is(.eyebrow, h2, .sub) { grid-column: 1; grid-row: auto; justify-self: center; }
+  .portfolio .container.pf-stage .sub { max-width: 34rem; margin-top: 14px; }
+  .pf-text { align-items: center; }
+  .pf-more { align-self: center; }
+  .stop-events li { justify-items: center; align-items: center; }
+  .tour-map .places li, .tour-map .places li:nth-child(2) { align-self: center; align-items: center; }
+  .last-screen .about-viola .about-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .last-screen .about-viola .about-copy > p:not(.eyebrow) { margin-inline: auto; }
+  .last-screen .about-viola .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .last-screen .about-viola .stats li { padding: 14px 0 0; }
+}
+@media (max-width: 600px) { /* event cards: picture on top, words centred under it */
+  .agenda .stop .stop-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+  .agenda .stop .stop-body > * { margin-inline: auto; }
+}
+
+/* Wide screens: the text beside each title ends where the cards end, two lines of near-equal length with normal spacing */
+.agenda .agenda-intro br { display: none; }
+@media (min-width: 1340px) {
+  .agenda .agenda-top, .portfolio .container.pf-stage { grid-template-columns: minmax(0, 1fr) max-content; }
+  .agenda .agenda-top .agenda-intro, .portfolio .container.pf-stage .sub { width: max-content; max-width: none; justify-self: end; text-align: left; }
+  .agenda .agenda-top .agenda-intro br, .portfolio .container.pf-stage .sub br { display: inline; }
+}
+
+/* The cards now carry one full sentence each, so the pop-up repeats it a size smaller than a headline */
+.company-dialog .co-line { font-size: clamp(1.1rem, 1.4vw, 1.3rem); line-height: 1.4; }
+@media (min-width: 961px) and (max-width: 1339px) { .agenda .agenda-top .agenda-intro, .portfolio .container.pf-stage .sub { text-wrap: balance; } }
+@media (min-width: 1340px) { /* capped on very large screens, so the longer lines never reach the titles */
+  .agenda .agenda-top .agenda-intro, .portfolio .container.pf-stage .sub { font-size: min(1rem, 17px); }
+}
+@media (min-width: 2100px) { .agenda .agenda-top .h-xl, .portfolio .container.pf-stage h2, #about-h { font-size: 40px !important; } } /* very wide monitors: room between title and text */

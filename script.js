@@ -372,16 +372,47 @@
     // the globe stands still: it is only redrawn when its size, colours or font change
   })();
 
-  /* ---------- The four points fade in as you scroll down to them and back out as you scroll up again ---------- */
+  /* ---------- The four points arrive one by one as you scroll: they hold still on screen meanwhile, and leave again as you scroll back ---------- */
   (() => {
+    const sec = $('.tour-map'), grid = sec && $('.map-grid', sec);
     const points = $$('.tour-map .places li');
-    if (!('IntersectionObserver' in window) || reduceMotion) { points.forEach((li) => li.classList.add('flow-in')); return; }
-    // only the bottom edge counts (the top is stretched far up), so a bubble you have scrolled past stays;
-    // the line sits a little above the bottom of the screen, so the fade is visible both ways
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => en.target.classList.toggle('flow-in', en.intersectionRatio >= .49));
-    }, { threshold: [0, .5], rootMargin: '100000px 0px -15% 0px' });
-    points.forEach((li) => io.observe(li));
+    if (!grid || !points.length) return;
+    if (reduceMotion) { points.forEach((li) => li.classList.add('flow-in')); return; }
+    const SCROLL_PER_POINT = .45; // share of the screen height to scroll for the next point: higher = slower
+    let pinned = false, top = 0, pad = 0, step = 0;
+
+    const draw = () => {
+      if (!pinned) { // no room to hold them on screen: each one arrives as it comes up
+        points.forEach((li) => li.classList.toggle('flow-in', li.getBoundingClientRect().top <= innerHeight * .75));
+        return;
+      }
+      const y = sec.getBoundingClientRect().top + pad; // where the points would be without holding still
+      const past = top - y;
+      points.forEach((li, n) => li.classList.toggle('flow-in', n ? past >= step * (n - 1) - 1 : y <= innerHeight * .7));
+    };
+
+    const layout = () => {
+      const headH = header.offsetHeight, room = innerHeight - headH, h = grid.offsetHeight;
+      pinned = h + 24 <= room;
+      sec.classList.toggle('pinned', pinned);
+      if (pinned) {
+        const cs = getComputedStyle(sec);
+        pad = parseFloat(cs.paddingTop);
+        top = Math.round(headH + (room - h) / 2);
+        step = innerHeight * SCROLL_PER_POINT;
+        grid.style.top = `${top}px`;
+        sec.style.height = `${Math.round(pad + h + step * (points.length - 1) + parseFloat(cs.paddingBottom))}px`;
+      } else {
+        sec.style.height = grid.style.top = '';
+      }
+      draw();
+    };
+
+    addEventListener('scroll', draw, { passive: true });
+    addEventListener('resize', layout);
+    addEventListener('load', layout);
+    if (document.fonts) document.fonts.ready.then(layout);
+    layout();
   })();
 
   /* ---------- Reveal on scroll ---------- */
@@ -470,7 +501,7 @@
         return;
       }
       top = h <= room ? headH + (room - h) / 2 : innerHeight - h - 8;
-      travel = Math.round(innerHeight * .7) * steps;
+      travel = Math.round(innerHeight * 1.4) * steps; // scrolling needed to hand over: higher = each company stays longer
       stage.style.top = `${Math.round(top)}px`;
       track.style.height = `${h + travel}px`;
       draw();
